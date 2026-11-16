@@ -228,9 +228,10 @@ function resetFilters() { $("search").value = ""; $("statusFilter").value = "all
 function renderQuestions() {
   const root = $("questionList"); root.replaceChildren();
   const query = $("search").value.trim().toLowerCase(), status = $("statusFilter").value;
+  const interviewSearch = DATA.questions.some(q => q.interviewId?.toLowerCase() === query);
   const rows = DATA.questions.filter(q => {
     const searchText = `q${Number(num(q.id))} ${q.title} ${q.answer} ${q.en.title} ${q.en.answer}`.toLowerCase();
-    return (topic === "all" || q.topic === Number(topic)) && (!query || searchText.includes(query)) && (status === "all" || state.read.includes(q.id) === (status === "read"));
+    return (topic === "all" || q.topic === Number(topic)) && (!query || (interviewSearch ? q.interviewId?.toLowerCase() === query : searchText.includes(query))) && (status === "all" || state.read.includes(q.id) === (status === "read"));
   });
   page = Math.max(0, Math.min(page, Math.ceil(rows.length / PAGE_SIZE) - 1));
   $("resultCount").textContent = rows.length + " " + t("questions");
@@ -255,7 +256,14 @@ function renderQuestions() {
     actions.append(show); summary.append(el("span", "question-number", num(q.id)), content, actions);
     heading.append(summary);
     const box = el("div", "answer" + (open ? "" : " hide")); box.id = answerId;
-    box.append(el("div", "answer-label", t("answer")), el("p", "", q.answer));
+    box.append(el("div", "answer-label", t("answer")));
+    if (q.interviewId) {
+      for (const paragraph of q.answer.split("\n\n")) {
+        const section = paragraph.match(/^(問題|容易理解答案|詳細答案|追問|追問答案|量測與驗收|評分重點|Question|Simple answer|Detailed answer|Follow-up|Follow-up answer)[：:]\s*([\s\S]*)$/);
+        if (section) box.append(el("h4", "", section[1]), el("p", "", section[2]));
+        else box.append(el("p", "", paragraph));
+      }
+    } else box.append(el("p", "", q.answer));
     for (const {caption, steps} of q.flows || []) {
       const flow = el("div", "mini-flow");
       if (caption) flow.append(el("small", "", caption));

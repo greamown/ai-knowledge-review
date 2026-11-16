@@ -4,16 +4,16 @@ const vm = require('node:vm');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
 const seed = html.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/)[1];
 const data = JSON.parse(seed);
-assert.equal(data.questions.length, 110);
-assert.equal(data.quiz.length, 52);
-assert.equal(new Set(data.questions.map(q => q.id)).size, 110);
-assert.equal(new Set(data.quiz.map(q => q.id)).size, 52);
+assert.equal(data.questions.length, 112);
+assert.equal(data.quiz.length, 54);
+assert.equal(new Set(data.questions.map(q => q.id)).size, 112);
+assert.equal(new Set(data.quiz.map(q => q.id)).size, 54);
 for (const q of data.questions) {
   assert.ok(Number.isInteger(q.id) && q.topic >= 0 && q.topic <= 3);
   for (const fields of [q, q.en]) for (const key of ['title', 'answer']) assert.ok(fields[key]?.trim(), `Q${q.id}: missing ${key}`);
   assert.doesNotMatch(q.en.title + q.en.answer, /[\u3400-\u9fff]/, `Q${q.id}: untranslated English`);
-  assert.match(q.answer, /^白話說：[\s\S]+\n\n情境：[\s\S]+\n\n記住：.+$/, `Q${q.id}: missing learning context`);
-  assert.match(q.en.answer, /^In plain words:[\s\S]+\n\nScenario:[\s\S]+\n\nRemember:.+$/, `Q${q.id}: missing English learning context`);
+  if (!q.interviewId) assert.match(q.answer, /^白話說：[\s\S]+\n\n情境：[\s\S]+\n\n記住：.+$/, `Q${q.id}: missing learning context`);
+  if (!q.interviewId) assert.match(q.en.answer, /^In plain words:[\s\S]+\n\nScenario:[\s\S]+\n\nRemember:.+$/, `Q${q.id}: missing English learning context`);
   if (q.id >= 91 && q.id <= 97) assert.ok(q.sources?.length, `Q${q.id}: missing primary sources`);
   for (const source of q.sources || []) {
     assert.ok(source.title?.trim(), `Q${q.id}: missing reference title`);

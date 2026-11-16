@@ -6,8 +6,8 @@ Three bilingual (Traditional Chinese / English) AI interview review sites in one
 
 | Topic | Path | Content |
 | --- | --- | --- |
-| Agent Knowledge Lab | [`agent/`](agent/) | 31 notes and 19 quiz questions across 12 topics on AI agents: architecture, tool calling, context engineering, memory & RAG, multi-agent, security, evaluation, system design. |
-| GenAI Knowledge | [`genai/`](genai/) | 110 scenario-based notes and 52 quiz questions across model architecture, fine-tuning, RAG & agents, inference & deployment. |
+| Agent Knowledge Lab | [`agent/`](agent/) | 32 notes and 20 quiz questions across 12 topics on AI agents: architecture, tool calling, context engineering, memory & RAG, multi-agent, security, evaluation, system design. |
+| GenAI Knowledge | [`genai/`](genai/) | 112 scenario-based notes and 54 quiz questions across model architecture, fine-tuning, RAG & agents, inference & deployment. |
 | VLA Knowledge Lab | [`vla/`](vla/) | 33 notes and 33 quiz questions on Vision-Language-Action for robotics and Physical AI, across 5 chapters. |
 
 No build step, package install, or backend. Everything is static and served from GitHub Pages.
@@ -80,3 +80,7 @@ Pushing to `main` deploys the site with GitHub Actions. In **Settings → Pages*
 ## License
 
 [Apache 2.0](LICENSE)
+
+### AMD / Qualcomm interview set
+
+[Q01–Q31 study guide](AMD_Qualcomm_AI_Interview_Questions_Q01-Q31_2026-11-09.md) maps the original interview numbers to stable note IDs across all three topics. Search `Q01` through `Q31` on the relevant topic page. These notes have a question, simple answer, detailed answer, diagram and answered follow-up in both languages. The guide includes a topic/ID index, glossary, Mermaid diagrams and text equivalents. Job links are historical references, not verified active openings.
