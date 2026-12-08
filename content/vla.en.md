@@ -6,9 +6,6 @@ English text for the notes in `vla.zh.md`, matched by note number. The Chinese f
 
 ## 0. What is the core difference between VLA and VLM?
 
-### Question
-What is the core difference between a VLA (vision-language-action model) and a VLM (vision-language model)?
-
 ### Key terms
 - **VLM (vision-language model)**: looks at images and reads text, then outputs a text answer, such as describing a scene or answering a question.
 - **VLA (vision-language-action)**: builds on a VLM's understanding and also outputs actions a robot can execute.
@@ -64,9 +61,6 @@ What is the core difference between VLA and VLM?
 ---
 
 ## 1. What is the typical VLA data flow?
-
-### Question
-In a typical VLA system, what is the data flow from sensing to execution?
 
 ### Key terms
 - **Robot state**: proprioceptive information such as joint angles, velocities, and gripper opening.
@@ -125,9 +119,6 @@ What is the typical VLA data flow?
 
 ## 2. How does action tokenization represent continuous actions?
 
-### Question
-How does action tokenization turn continuous action values into tokens a model can generate?
-
 ### Key terms
 - **Continuous action**: for example moving the end effector 0.0234 m along x, any real number.
 - **Normalization**: scaling each dimension into a fixed range, such as [−1, 1].
@@ -184,9 +175,6 @@ How does action tokenization represent continuous actions?
 
 ## 3. What is action chunking?
 
-### Question
-What is action chunking, and what are its benefits and costs?
-
 ### Key terms
 - **Action chunk**: actions for several future time steps predicted at once, such as 16 steps.
 - **Inference rate**: how many times per second the model runs.
@@ -240,9 +228,6 @@ What is action chunking?
 ---
 
 ## 4. How do open-loop and closed-loop control differ?
-
-### Question
-How do open-loop and closed-loop control differ, and how do they coexist in a VLA system?
 
 ### Key terms
 - **Open loop**: executes planned actions without correcting from new feedback.
@@ -299,9 +284,6 @@ How do open-loop and closed-loop control differ?
 
 ## 5. Why does a VLA need proprioception?
 
-### Question
-Why does a VLA need proprioception in addition to camera images?
-
 ### Key terms
 - **Proprioception**: the robot's sense of its own state, such as joint angles, velocities, and gripper opening.
 - **Observation ambiguity**: state that images alone can't pin down, such as an occluded arm or a velocity you can't see.
@@ -355,9 +337,6 @@ Why does a VLA need proprioception?
 ---
 
 ## 6. What characterizes a diffusion policy?
-
-### Question
-What characterizes a diffusion policy, and what drives its inference cost?
 
 ### Key terms
 - **Diffusion policy**: treats an action sequence as the sample to generate, producing actions by denoising step by step from noise.
@@ -413,9 +392,6 @@ What characterizes a diffusion policy?
 
 ## 7. How is flow matching used in VLA?
 
-### Question
-What is flow matching, and how is it used to generate actions in a VLA?
-
 ### Key terms
 - **Flow matching**: learns a velocity field describing how samples should flow from noise to real data.
 - **Velocity (vector) field**: at each position and time, which direction to move and how fast.
@@ -469,9 +445,6 @@ How is flow matching used in VLA?
 ---
 
 ## 8. What does an action expert do?
-
-### Question
-Some VLA architectures have an action expert. What is it responsible for?
 
 ### Key terms
 - **VLM backbone**: the pretrained vision-language model that understands images and instructions.
@@ -527,9 +500,6 @@ What does an action expert do?
 
 ## 9. Why should temporal ensembling be used carefully?
 
-### Question
-What is temporal ensembling, and why should it be used carefully?
-
 ### Key terms
 - **Temporal ensembling**: when several overlapping chunks have predicted the same moment, executing a weighted average of those predictions.
 - **Overlapping predictions**: each inference predicts several future steps, so consecutive inferences overlap in time.
@@ -583,9 +553,6 @@ Why should temporal ensembling be used carefully?
 ---
 
 ## 10. How do behavior cloning and reinforcement learning differ?
-
-### Question
-How do behavior cloning and reinforcement learning (RL) differ?
 
 ### Key terms
 - **Behavior cloning (BC)**: supervised learning that treats expert demonstrations as the correct answers.
@@ -643,9 +610,6 @@ How do behavior cloning and reinforcement learning differ?
 
 ## 11. What is the main challenge in cross-embodiment learning?
 
-### Question
-What is the main challenge in cross-embodiment learning?
-
 ### Key terms
 - **Embodiment**: a robot's physical build, including degrees of freedom, joints, gripper, and sensors.
 - **Cross-embodiment learning**: training one model on data from many different robots.
@@ -699,9 +663,6 @@ What is the main challenge in cross-embodiment learning?
 ---
 
 ## 12. What happens with a 100 ms camera/action misalignment?
-
-### Question
-If camera images and actions in the training data are misaligned by 100 ms, what goes wrong?
 
 ### Key terms
 - **Time misalignment**: the paired image and action in the data actually happened at different times.
@@ -757,9 +718,6 @@ What happens with a 100 ms camera/action misalignment?
 
 ## 13. What causes the sim-to-real gap?
 
-### Question
-What are the typical sources of the sim-to-real gap, and how do you narrow it?
-
 ### Key terms
 - **Sim-to-real gap**: a policy that works well in simulation does worse on a real robot.
 - **Domain randomization**: randomly varying physical and visual parameters in simulation so the policy copes with many conditions.
@@ -814,9 +772,6 @@ What causes the sim-to-real gap?
 ---
 
 ## 14. How should a VLA system be evaluated?
-
-### Question
-How should a VLA system be evaluated? Is training loss enough?
 
 ### Key terms
 - **Action MSE**: mean squared error between predicted and demonstrated actions, an offline metric.
@@ -874,9 +829,6 @@ How should a VLA system be evaluated?
 
 ## 15. How large are the FP16 weights of a 3B model?
 
-### Question
-For a model with 3 billion (3B) parameters stored in FP16, roughly how large are the weights, and what else does deployment need?
-
 ### Key terms
 - **Parameter**: a learnable number in the model.
 - **FP16**: 16 bits, or 2 bytes, per value.
@@ -932,9 +884,6 @@ How large are the FP16 weights of a 3B model?
 ---
 
 ## 16. Why can’t NPU TOPS alone predict VLA FPS?
-
-### Question
-Why can't an NPU's TOPS (trillions of operations per second) alone predict how many times per second a VLA can run?
 
 ### Key terms
 - **TOPS**: theoretical operations per second, often counted at INT8.
@@ -992,9 +941,6 @@ Why can’t NPU TOPS alone predict VLA FPS?
 
 ## 17. Does zero-copy mean no data movement at all?
 
-### Question
-Does zero-copy mean there is no data movement anywhere along the path?
-
 ### Key terms
 - **Zero-copy**: avoiding a specific redundant copy, for example letting the GPU read the camera buffer directly instead of copying it elsewhere first.
 - **Format conversion**: for example NV12 to RGB, or changing the data layout.
@@ -1050,9 +996,6 @@ Does zero-copy mean no data movement at all?
 ---
 
 ## 18. How can a 120 ms VLA inference coexist with a 100 Hz controller?
-
-### Question
-A 3B-parameter VLA takes 120 ms per inference. How do you keep a 100 Hz (every 10 ms) controller running?
 
 ### Key terms
 - **Asynchronous layering**: the VLA and controller run on different threads or devices, each at its own rate.
@@ -1110,9 +1053,6 @@ How can a 120 ms VLA inference coexist with a 100 Hz controller?
 
 ## 19. Quantization drops grasp success from 95% to 82%. What next?
 
-### Question
-After quantizing a VLA, inference is faster but grasp success drops from 95% to 82%. What is a reasonable response?
-
 ### Key terms
 - **Quantization**: representing weights or activations at lower precision (such as INT8 or INT4).
 - **Mixed precision**: sensitive layers keep high precision and the rest are quantized.
@@ -1168,9 +1108,6 @@ Quantization drops grasp success from 95% to 82%. What next?
 ---
 
 ## 20. How does OpenVLA turn vision and language into actions?
-
-### Question
-How does OpenVLA turn an image and a language instruction into robot actions?
 
 ### Key terms
 - **OpenVLA**: an open-source VLA built on a pretrained VLM that represents actions as discrete tokens.
@@ -1231,9 +1168,6 @@ How does OpenVLA turn vision and language into actions?
 ---
 
 ## 21. How does π0 (Pi-zero) generate continuous action chunks?
-
-### Question
-How does π0 (Pi-zero) generate continuous action chunks, and how does it differ from OpenVLA?
 
 ### Key terms
 - **π0**: a VLA from Physical Intelligence that combines a pretrained VLM with a dedicated action expert.
@@ -1296,9 +1230,6 @@ How does π0 (Pi-zero) generate continuous action chunks?
 
 ## 22. What matters in NVIDIA Isaac GR00T N1.7 architecture and deployment?
 
-### Question
-What is the architecture of NVIDIA Isaac GR00T N1.7, and what matters when deploying it?
-
 ### Key terms
 - **GR00T N1.7**: NVIDIA's robot foundation model.
 - **VLM backbone**: Cosmos-Reason2-2B (Qwen3-VL architecture), which understands images and instructions.
@@ -1359,9 +1290,6 @@ What matters in NVIDIA Isaac GR00T N1.7 architecture and deployment?
 
 ## 23. How do Gemini Robotics and Robotics-ER divide responsibilities?
 
-### Question
-How do Gemini Robotics and Gemini Robotics-ER differ, and how do they divide the work in a system?
-
 ### Key terms
 - **Gemini Robotics**: a VLA that connects images and language to robot actions.
 - **Gemini Robotics-ER**: a model focused on spatial understanding, embodied reasoning, and task planning.
@@ -1419,9 +1347,6 @@ How do Gemini Robotics and Robotics-ER divide responsibilities?
 ---
 
 ## 25. How do you stay safe when occasional GPU scheduling delays miss a control deadline?
-
-### Question
-The GPU occasionally fails to deliver a result within the control cycle because of scheduling delays. How do you keep the system safe?
 
 ### Key terms
 - **Watchdog**: an independent mechanism monitoring whether commands update on time.
@@ -1482,9 +1407,6 @@ How do you stay safe when occasional GPU scheduling delays miss a control deadli
 
 ## 27. Inference time falls 40%, but end-to-end time falls only 8%. Where is the bottleneck?
 
-### Question
-Inference time fell by 40%, but end-to-end time fell by only 8%. How do you locate the bottleneck?
-
 ### Key terms
 - **Amdahl's law**: overall speedup is limited by the share of time spent in the part that was sped up.
 - **Throughput**: how many items are processed per second; a 40% throughput gain differs from a 40% time cut.
@@ -1542,9 +1464,6 @@ Inference time falls 40%, but end-to-end time falls only 8%. Where is the bottle
 ---
 
 ## 29. Is Reliable QoS always better than Best Effort for real-time control?
-
-### Question
-In ROS 2, is Reliable QoS always better suited to real-time control than Best Effort?
 
 ### Key terms
 - **QoS (quality of service)**: ROS 2 settings that govern message delivery behavior.

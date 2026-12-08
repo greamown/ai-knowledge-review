@@ -18,8 +18,8 @@ const NOTE_IDS = {agent: range(1, 27), genai: range(1, 97, [86, 87, 88, 89, 90])
 const INTERVIEW_IDS = [86,87,88,24,26,28,89,90,98,99,100,101,102,103,104,105,106,28,29,30,30,31,107,108,109,31,32,110,111,32,112]; // Q01–Q31
 const QUIZZES = {agent: 15, genai: 34, vla: 27};
 const SECTIONS = {
-  zh: {required: ['問題', '名詞白話', '一句話結論', '逐步推導', '面試官想聽什麼', '常見錯誤', '追問', '延伸深挖'], flow: '圖示', measure: '量測與驗收', ask: '**問：**', answer: '**答：**'},
-  en: {required: ['Question', 'Key terms', 'One-line answer', 'Step by step', 'What the interviewer listens for', 'Common mistakes', 'Follow-up', 'Going deeper'], flow: 'Diagram', measure: 'Measure and accept', ask: '**Q:**', answer: '**A:**'}
+  zh: {required: ['名詞白話', '一句話結論', '逐步推導', '面試官想聽什麼', '常見錯誤', '追問', '延伸深挖'], flow: '圖示', measure: '量測與驗收', ask: '**問：**', answer: '**答：**'},
+  en: {required: ['Key terms', 'One-line answer', 'Step by step', 'What the interviewer listens for', 'Common mistakes', 'Follow-up', 'Going deeper'], flow: 'Diagram', measure: 'Measure and accept', ask: '**Q:**', answer: '**A:**'}
 };
 
 // Every note: the required sections in order (a diagram may follow the steps; interview questions also need both
@@ -28,10 +28,10 @@ function checkNote(q, interview) {
   const label = interview ? q.interviewId : `note ${q.id}`;
   for (const [lang, fields] of [['zh', q], ['en', q.en]]) {
     const {required, flow, measure, ask, answer} = SECTIONS[lang], headings = fields.sections.map(s => s.heading);
-    const expected = [...required.slice(0, 4), ...(interview || headings.includes(flow) ? [flow] : []), ...required.slice(4), ...(interview || headings.includes(measure) ? [measure] : [])];
+    const expected = [...required.slice(0, 3), ...(interview || headings.includes(flow) ? [flow] : []), ...required.slice(3), ...(interview || headings.includes(measure) ? [measure] : [])];
     assert.deepEqual(headings, expected, `${label} ${lang}: sections`);
     for (const s of fields.sections) assert.ok(s.body.length > 10, `${label} ${lang}: empty ${s.heading}`);
-    for (const [heading, min] of [[required[6], 1], [required[7], 2]]) {
+    for (const [heading, min] of [[required[5], 1], [required[6], 2]]) {
       const paragraphs = fields.sections.find(s => s.heading === heading).body.split(/\n\s*\n/);
       assert.ok(paragraphs.length >= min * 2 && paragraphs.length % 2 === 0, `${label} ${lang}: ${heading} needs question/answer pairs`);
       paragraphs.forEach((p, n) => assert.ok(p.startsWith(n % 2 ? answer : ask), `${label} ${lang}: ${heading} paragraph ${n + 1}`));
@@ -60,7 +60,7 @@ for (const page of PAGES) test(`${page}: every note keeps its progress ID and ch
       assert.ok(fields.prompt.trim());
       assert.equal(fields.options.length, 4);
       assert.equal(new Set(fields.options).size, 4);
-      assert.equal(fields.explain, n.sections[2].body, `note ${item.id}: feedback is the one-line answer`);
+      assert.equal(fields.explain, n.sections[1].body, `note ${item.id}: feedback is the one-line answer`);
       assert.doesNotMatch(fields.explain, /\*\*|`/, `note ${item.id}: the one-line answer is shown as plain text`);
     }
     assert.equal(item.en.correct, item.correct, `note ${item.id}: correct option differs between languages`);
@@ -129,11 +129,11 @@ test('a note renders one headed section per Markdown section, lists and its diag
     const items = show(lang);
     assert.equal(items.length, 1);
     const box = items[0].children[1], sections = box.children.filter(n => n.tag === 'section');
-    assert.equal(sections[2].className, 'answer-key');
-    assert.ok(sections[1].children.some(n => n.tag === 'ul' && n.children[0].children.some(c => c.tag === 'strong')), 'key terms render as a list with bold terms');
-    assert.ok(sections[3].children.some(n => n.tag === 'ol'), 'step by step renders as a numbered list');
-    assert.equal(sections[4].children.filter(n => n.className === 'mini-flow').length, 3, 'three captioned diagrams, in their section');
-    assert.ok(sections[4].children[1].children[0].tag === 'small', 'with captions');
+    assert.equal(sections[1].className, 'answer-key');
+    assert.ok(sections[0].children.some(n => n.tag === 'ul' && n.children[0].children.some(c => c.tag === 'strong')), 'key terms render as a list with bold terms');
+    assert.ok(sections[2].children.some(n => n.tag === 'ol'), 'step by step renders as a numbered list');
+    assert.equal(sections[3].children.filter(n => n.className === 'mini-flow').length, 3, 'three captioned diagrams, in their section');
+    assert.ok(sections[3].children[1].children[0].tag === 'small', 'with captions');
     assert.ok(!box.children.some(n => n.className === 'mini-flow'), 'and only there');
     assert.equal(items[0].children[0].children[0].attributes['aria-controls'], 'answer-27');
   }

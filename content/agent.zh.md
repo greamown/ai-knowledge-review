@@ -6,7 +6,7 @@
 
 1. 新筆記加在檔案最後，標題寫成 `## 編號. 標題`，編號接續最後一則。編號一旦用過就不要改、不要重用：閱讀與測驗進度是用它記錄的。
 2. 標題下一行寫 `章節：數字`，對照下方的章節表。`舊鍵：` 那一行是舊版網站的進度鍵，既有筆記要保留，新筆記不用寫。
-3. 段落用 `###` 開頭，寫法和面試題庫相同：`問題`、`名詞白話`、`一句話結論`、`逐步推導`、`面試官想聽什麼`、`常見錯誤`、`追問`、`延伸深挖` 是必要段落，`圖示`、`測驗`、`延伸閱讀` 可以省略。
+3. 段落用 `###` 開頭，寫法和面試題庫相同：`名詞白話`、`一句話結論`、`逐步推導`、`面試官想聽什麼`、`常見錯誤`、`追問`、`延伸深挖` 是必要段落，`圖示`、`測驗`、`延伸閱讀` 可以省略。
 4. `圖示` 每一行用 → 分隔步驟；沒有 → 的一行是下一個流程的說明。`測驗` 只能有一個 `- [x]`，解析會用 `一句話結論`，所以那段請用純文字。`延伸閱讀` 每行寫成 `- [標題](https://網址)`。
 5. 英文版在 `agent.en.md` 用同樣的編號寫；還沒寫時，英文模式會先顯示中文。
 6. 在 repo 根目錄跑 `node --test` 檢查格式。
@@ -19,9 +19,6 @@
 
 章節：0
 舊鍵：architecture:What is an AI agent? How does it differ from a chatbot?
-
-### 問題
-什麼是 AI Agent？它和一般的 Chatbot 差在哪裡？
 
 ### 名詞白話
 - **Chatbot**：收到一句話，回一段文字，對話結束就結束。
@@ -75,9 +72,6 @@ Agent：持續循環
 
 章節：0
 舊鍵：architecture:Design a production agent architecture.
-
-### 問題
-請設計一個可以上線的 Production Agent 架構。
 
 ### 名詞白話
 - **API Gateway**：所有請求的入口，負責登入驗證、流量限制。
@@ -139,9 +133,6 @@ Tool Router → Schema 驗證 → Policy 授權 → 執行工具
 章節：1
 舊鍵：harness:What is a coding agent at its core?
 
-### 問題
-Coding Agent（例如能自己改程式碼、跑測試的 AI）本質上是什麼？
-
 ### 名詞白話
 - **LLM**：負責「想」：讀程式碼、決定下一步要改什麼、跑什麼指令。
 - **Harness**：負責「做」：提供檔案系統、終端機、git、測試工具等執行環境，並控制模型能做什麼。
@@ -192,9 +183,6 @@ Coding Agent = LLM（決策）+ Harness（執行環境與控制）+ Tools（能�
 
 章節：1
 舊鍵：harness:What does the harness do in an agent system?
-
-### 問題
-Harness 在 Agent 系統中負責哪些事？
 
 ### 名詞白話
 - **Harness**：包住模型的那層程式，負責執行、控制與協調。可以想成「模型的手腳與安全規則」。
@@ -254,9 +242,6 @@ Coding Agent 的 Harness 是？
 章節：1
 舊鍵：harness:Why should agents not execute arbitrary shell commands directly?
 
-### 問題
-為什麼不應該讓 Agent 直接執行任意的 shell 指令？
-
 ### 名詞白話
 - **Arbitrary shell command**：模型產生什麼字串，就直接丟給 shell 執行。
 - **Untrusted input**：不可信的輸入。模型的輸出可能被 prompt injection 操控，也可能單純出錯。
@@ -315,9 +300,6 @@ Coding Agent 的 Harness 是？
 章節：2
 舊鍵：tools:How does an agent decide when to call a tool?
 
-### 問題
-Agent 怎麼決定要直接回答，還是要呼叫工具？
-
 ### 名詞白話
 - **Tool Schema**：工具的說明書：名稱、用途、參數格式。
 - **Tool Call**：模型輸出一段結構化資料，表示「我要用某個工具，參數是…」。
@@ -367,9 +349,6 @@ Agent 怎麼決定要直接回答，還是要呼叫工具？
 
 章節：2
 舊鍵：tools:What if the LLM invents an API parameter?
-
-### 問題
-如果 LLM 編造出不存在的 API 參數，怎麼辦？
 
 ### 名詞白話
 - **Hallucination**：模型產生看起來合理但不存在或錯誤的內容。
@@ -428,9 +407,6 @@ LLM 產生 tool call 後，Production 系統最合理的下一步是？
 
 章節：3
 舊鍵：security:Is a system prompt saying “do not perform dangerous actions” enough?
-
-### 問題
-在 System Prompt 裡寫「不要做危險操作」，夠不夠安全？
 
 ### 名詞白話
 - **System Prompt**：給模型的系統層指示，影響它的行為。
@@ -493,9 +469,6 @@ Production Agent 中，哪一層最適合作為真正的安全邊界？
 章節：3
 舊鍵：security:How should agent tool permissions be designed?
 
-### 問題
-Agent 的工具權限要怎麼設計？
-
 ### 名詞白話
 - **Least Privilege（最小權限）**：只給完成任務需要的最少權限。
 - **Read-only**：只讀取，不改變任何東西。
@@ -551,9 +524,6 @@ Agent 的工具權限要怎麼設計？
 章節：3
 舊鍵：security:How do you prevent dangerous system commands?
 
-### 問題
-如何防止 Agent 執行危險的系統指令？
-
 ### 名詞白話
 - **Capability API**：只提供特定能力的工具介面。
 - **Container**：用作業系統功能隔離的執行環境。
@@ -606,9 +576,6 @@ Agent 的工具權限要怎麼設計？
 
 章節：4
 舊鍵：context:What happens when an agent conversation gets too long?
-
-### 問題
-Agent 的對話越來越長，超過 context 或變得很貴，怎麼辦？
 
 ### 名詞白話
 - **Context Window**：模型一次能讀的 token 上限。
@@ -671,9 +638,6 @@ Agent 的對話越來越長，超過 context 或變得很貴，怎麼辦？
 章節：4
 舊鍵：context:What is the problem with a sliding window?
 
-### 問題
-只保留最近 N 則訊息的 Sliding Window，有什麼問題？
-
 ### 名詞白話
 - **Sliding Window**：像只看得到窗戶裡的內容，新訊息進來，最舊的就被推出去。
 - **Persistent Context**：整個任務期間都要保留的資訊，例如規則、限制、已做的決定。
@@ -730,9 +694,6 @@ Sliding Window 最大的風險是？
 
 章節：4
 舊鍵：context:What is the risk of summary memory?
-
-### 問題
-用摘要（Summary Memory）保存歷史對話，有什麼風險？
 
 ### 名詞白話
 - **Summary Memory**：把較早的對話濃縮成一段自然語言摘要，取代原文。
@@ -794,9 +755,6 @@ Summary Memory 最主要的風險是？
 章節：5
 舊鍵：rag:How do conversation history, memory, and RAG differ?
 
-### 問題
-Conversation History、Memory、RAG 三者有什麼差別？
-
 ### 名詞白話
 - **Conversation History**：這次對話裡說過的話。
 - **Memory**：跨對話保留、值得記住的資訊，例如使用者偏好、過去的決定。
@@ -853,9 +811,6 @@ History、Memory、RAG 的正確對應是？
 章節：5
 舊鍵：rag:How would you design long-term memory?
 
-### 問題
-Agent 的 Long-term Memory（長期記憶）要怎麼設計？
-
 ### 名詞白話
 - **Memory Extractor**：從對話中挑出值得記住的資訊。
 - **Importance Filter**：判斷資訊重不重要，決定要不要存。
@@ -909,9 +864,6 @@ Agent 的 Long-term Memory（長期記憶）要怎麼設計？
 
 章節：5
 舊鍵：rag:What does a production RAG pipeline look like?
-
-### 問題
-一個可以上線的 RAG Pipeline 長什麼樣子？
 
 ### 名詞白話
 - **Parsing**：把 PDF、網頁等原始文件轉成乾淨的文字與結構。
@@ -969,9 +921,6 @@ Agent 的 Long-term Memory（長期記憶）要怎麼設計？
 章節：5
 舊鍵：rag:Is a larger RAG Top-K always better?
 
-### 問題
-RAG 檢索的 Top-K 越大越好嗎？
-
 ### 名詞白話
 - **Top-K**：檢索後取前 K 筆結果放進 prompt。
 - **Recall（召回率）**：該找到的相關內容中，有多少被找到。
@@ -1028,9 +977,6 @@ RAG 的 Top-K 越大通常會帶來什麼？
 
 章節：6
 舊鍵：multimodal:How do you build RAG for PDFs with images and tables?
-
-### 問題
-PDF 裡有圖片和表格，RAG 要怎麼處理？
 
 ### 名詞白話
 - **Layout Parsing**：辨識 PDF 頁面的版面結構：標題、段落、表格、圖片、圖說。
@@ -1090,9 +1036,6 @@ Multimodal RAG 對 PDF 的較佳做法是？
 章節：7
 舊鍵：planning:What is ReAct?
 
-### 問題
-ReAct 是什麼？它怎麼讓 Agent 一邊推理、一邊使用工具？
-
 ### 名詞白話
 - **ReAct（Reason + Act）**：讓模型交替地「推理」與「行動」：先想下一步要做什麼，做了之後看結果，再繼續想。
 - **Thought（推理）**：模型對目前情況的分析與下一步計畫。
@@ -1145,9 +1088,6 @@ ReAct 是「推理 → 行動 → 觀察 → 再推理」的循環，讓模型�
 
 章節：7
 舊鍵：planning:When do you need a planner agent?
-
-### 問題
-什麼時候需要一個專門規劃的 Planner Agent？
 
 ### 名詞白話
 - **Planner Agent**：負責把大任務拆成子任務並安排順序的 Agent。
@@ -1205,9 +1145,6 @@ ReAct 是「推理 → 行動 → 觀察 → 再推理」的循環，讓模型�
 
 章節：7
 舊鍵：planning:Are multiple agents always better than a single agent?
-
-### 問題
-多個 Agent 協作（Multi-Agent）一定比單一 Agent 好嗎？
 
 ### 名詞白話
 - **Multi-Agent**：多個 Agent 各司其職，透過訊息協作，例如一個負責研究、一個負責寫作、一個負責審查。
@@ -1271,9 +1208,6 @@ ReAct 是「推理 → 行動 → 觀察 → 再推理」的循環，讓模型�
 章節：8
 舊鍵：performance:How do you break down agent latency?
 
-### 問題
-Agent 的延遲要怎麼拆解分析？
-
 ### 名詞白話
 - **Latency**：從使用者發出請求到收到回應的時間。
 - **TTFT**：第一個字出現的時間。
@@ -1327,9 +1261,6 @@ Agent 的延遲要怎麼拆解分析？
 
 章節：8
 舊鍵：performance:How do you reduce latency for three independent APIs?
-
-### 問題
-Agent 需要呼叫三個互相獨立的 API，怎麼降低延遲？
 
 ### 名詞白話
 - **Sequential（依序）**：一個做完才做下一個。
@@ -1390,9 +1321,6 @@ API 一 500 ms → API 二 800 ms → API 三 600 ms
 
 章節：9
 舊鍵：reliability:How should a tool API timeout be handled?
-
-### 問題
-Agent 呼叫的工具 API 逾時（timeout），要怎麼處理？
 
 ### 名詞白話
 - **Timeout**：等待超過設定時間就放棄這次呼叫。
@@ -1456,9 +1384,6 @@ Tool API timeout 最合理的策略是？
 章節：10
 舊鍵：evaluation:Which metrics should you monitor for an agent?
 
-### 問題
-上線的 Agent 要監控哪些指標？
-
 ### 名詞白話
 - **P50／P95／P99**：延遲的中位數與尾端百分位數。
 - **TTFT／ITL**：第一個字的時間／字與字之間的間隔。
@@ -1510,9 +1435,6 @@ Tool API timeout 最合理的策略是？
 
 章節：10
 舊鍵：evaluation:How do you evaluate an agent?
-
-### 問題
-怎麼評估一個 Agent 好不好？
 
 ### 名詞白話
 - **Task Success**：任務是否真正完成。
@@ -1573,9 +1495,6 @@ Tool API timeout 最合理的策略是？
 
 章節：11
 舊鍵：system-design:Design an enterprise meeting copilot that produces live summaries, TODOs, and decisions, and remembers past meetings.
-
-### 問題
-設計一個企業會議助理：能即時產生摘要、待辦事項（TODO）與決議，並記住過去的會議。
 
 ### 名詞白話
 - **ASR（語音辨識）**：把語音轉成文字。

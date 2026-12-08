@@ -77,7 +77,7 @@ The notes live in Markdown, not in the pages: `content/<topic>.zh.md` is the sou
 To add or change a note, edit the Markdown (the GitHub web editor is enough), run `node --test`, and push to `main`. The top of each `.zh.md` file explains the format and lists the chapter numbers. In short:
 
 - `## 28. Title` starts a note; the line under it is `章節：2` (chapter index). The number is the progress ID: never change or reuse it. Agent notes also carry `舊鍵：…` so progress from the older pages still counts; VLA numbers start at 0 for the same reason.
-- Each `### Heading` becomes a section, in this order: 問題, 名詞白話, 一句話結論, 逐步推導, 圖示 (optional), 面試官想聽什麼, 常見錯誤, 追問, 延伸深挖, 量測與驗收 (optional), then 測驗 and 延伸閱讀 (both optional). English uses Question, Key terms, One-line answer, Step by step, Diagram, What the interviewer listens for, Common mistakes, Follow-up, Going deeper, Measure and accept, Quiz, Further reading.
+- Each `### Heading` becomes a section, in this order: 名詞白話, 一句話結論, 逐步推導, 圖示 (optional), 面試官想聽什麼, 常見錯誤, 追問, 延伸深挖, 量測與驗收 (optional), then 測驗 and 延伸閱讀 (both optional). English uses Key terms, One-line answer, Step by step, Diagram, What the interviewer listens for, Common mistakes, Follow-up, Going deeper, Measure and accept, Quiz, Further reading.
 - 追問 has at least one `**問：**` / `**答：**` pair and 延伸深挖 at least two (`**Q:**` / `**A:**` in English): every question has its answer.
 - In 圖示, each line with `→` is a flow of steps; a line without `→` captions the flow under it. Chinese and English flows have the same number of steps.
 - 測驗 is a practice question: the prompt, then options as `- [ ]` with exactly one `- [x]`. Its feedback is the 一句話結論, so keep that section plain text.
@@ -103,4 +103,4 @@ To add or change a question, edit the Markdown (the GitHub web editor is enough)
 - Existing questions carry `編號`, the progress ID; never change it. A new question leaves it out and gets 1000 + its number.
 - A question not yet in `questions.en.md` shows in Chinese on the English page.
 
-Every question and note has the same layered sections: question, key terms, one-line answer, step-by-step reasoning with worked numbers, diagram, what the interviewer listens for, common mistakes, a follow-up with its answer, two deeper questions with answers, and how to measure it. `tests/notes-content.test.cjs` checks this structure for the interview bank and every topic's notes, the progress IDs, and that every follow-up and deeper question is answered.
+Every question and note has the same layered sections: key terms, one-line answer, step-by-step reasoning with worked numbers, diagram, what the interviewer listens for, common mistakes, a follow-up with its answer, two deeper questions with answers, and how to measure it. `tests/notes-content.test.cjs` checks this structure for the interview bank and every topic's notes, the progress IDs, and that every follow-up and deeper question is answered.

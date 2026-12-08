@@ -6,9 +6,6 @@ English text for the notes in `genai.zh.md`, matched by note number. The Chinese
 
 ## 1. Self-Attention
 
-### Question
-What is self-attention? What do Q, K, and V stand for, and why does the formula divide by √dₖ?
-
 ### Key terms
 - **Token**: the smallest piece of text a model handles: a character, a word, or part of a word.
 - **Self-attention**: each token looks at the other tokens in the same input, judges which are relevant to it, and mixes in their information by relevance. "Self" means Q, K, and V all come from the same sequence.
@@ -66,9 +63,6 @@ What is the core Self-Attention equation?
 
 ## 2. Multi-Head Attention
 
-### Question
-What is multi-head attention, and why split attention into several heads?
-
 ### Key terms
 - **Head**: one independent attention computation with its own Q, K, and V projections.
 - **Per-head dimension**: usually the model dimension divided by the number of heads; for example 4096 dimensions and 32 heads gives 128 per head.
@@ -115,9 +109,6 @@ Input vectors → Project into several sets of Q, K and V → Each head runs att
 ---
 
 ## 3. MHA, MQA & GQA
-
-### Question
-How do MHA, MQA, and GQA differ, and why do today's large language models often use GQA?
 
 ### Key terms
 - **MHA (multi-head attention)**: every query head has its own K/V head.
@@ -174,9 +165,6 @@ Which attention mechanism uses a single KV head?
 
 ## 4. RoPE
 
-### Question
-What is RoPE, and how does it tell the model where a token is?
-
 ### Key terms
 - **Position encoding**: a way to tell the model the order of tokens. Attention alone ignores order, so without it the model can't tell "dog chases man" from "man chases dog".
 - **Absolute position**: which token number this is.
@@ -230,9 +218,6 @@ Where does RoPE primarily apply positional information?
 ---
 
 ## 5. Pre-LN, Post-LN & RMSNorm
-
-### Question
-How do Pre-LN, Post-LN, and RMSNorm differ, and why do today's large models mostly use Pre-LN with RMSNorm?
 
 ### Key terms
 - **LayerNorm**: rescales the features within a single token, subtracting the mean and dividing by the standard deviation, to keep values stable.
@@ -290,9 +275,6 @@ Where does Pre-LN place normalization?
 
 ## 6. Decoder-only
 
-### Question
-What is a decoder-only architecture, and how does it differ from encoder-only and encoder-decoder models?
-
 ### Key terms
 - **Decoder-only**: a stack of Transformer decoders only, such as GPT and Llama.
 - **Causal mask**: lets each token see only itself and earlier tokens.
@@ -340,9 +322,6 @@ Read the preceding text → Causal mask hides what follows → Predict the next 
 ---
 
 ## 7. Causal Mask
-
-### Question
-What is a causal mask, and why do language models need it during training?
 
 ### Key terms
 - **Causal mask**: sets attention scores for future positions to negative infinity, so their weights become 0 after softmax.
@@ -397,9 +376,6 @@ What is the primary purpose of a causal mask?
 ---
 
 ## 8. MoE & MoD
-
-### Question
-What are MoE (mixture of experts) and MoD (mixture of depths), and what does each save?
 
 ### Key terms
 - **Conditional computation**: different tokens get different amounts of computation.
@@ -456,9 +432,6 @@ What is a common systems challenge in MoE inference?
 
 ## 9. Emergent Abilities
 
-### Question
-What are emergent abilities, and do they really appear suddenly?
-
 ### Key terms
 - **Emergent ability**: as models scale up, performance on a task seems to jump from near random to clearly capable.
 - **Scale**: parameter count, training data, or training compute.
@@ -514,9 +487,6 @@ Which statement about emergent abilities is most accurate?
 
 ## 10. SwiGLU
 
-### Question
-What is SwiGLU, and why do today's large language models often use it instead of ReLU or GELU?
-
 ### Key terms
 - **FFN (feed-forward network)**: the two linear layers after attention in each Transformer layer.
 - **Activation function**: a function that lets the network represent non-linear relations, such as ReLU or GELU.
@@ -564,9 +534,6 @@ Input → Split into gate and content paths → Gate passes through Swish → Mu
 ---
 
 ## 11. Diffusion
-
-### Question
-How does a diffusion model generate images?
 
 ### Key terms
 - **Forward process**: during training, a real image gets Gaussian noise added step by step until it is almost pure noise; this process is fixed and not learned.
@@ -617,9 +584,6 @@ Generation: pure noise → predict and remove noise → repeat for many steps �
 
 ## 12. Classifier-Free Guidance
 
-### Question
-What is classifier-free guidance (CFG), and what happens when the guidance scale goes up or down?
-
 ### Key terms
 - **Conditional generation**: generating an image from a prompt (text condition).
 - **CFG**: a technique that sets how closely generation follows the prompt.
@@ -667,9 +631,6 @@ Compute the conditional prediction → Compute the unconditional prediction → 
 ---
 
 ## 13. CLIP
-
-### Question
-How is CLIP trained, and why can it do zero-shot classification?
 
 ### Key terms
 - **CLIP (contrastive language-image pre-training)**: trains an image encoder and a text encoder on many image-caption pairs so both map into the same vector space.
@@ -726,9 +687,6 @@ How is CLIP typically trained?
 
 ## 14. ViT
 
-### Question
-How does ViT (Vision Transformer) turn an image into Transformer input, and how does it differ from a CNN?
-
 ### Key terms
 - **Patch**: a fixed-size block of the image, such as 16×16 pixels.
 - **Patch embedding**: flattening each patch and projecting it into a vector that serves as a token.
@@ -777,9 +735,6 @@ Cut the image into patches → Project each patch into a token → Add position 
 ---
 
 ## 15. Connecting a VLM
-
-### Question
-How does a vision-language model (VLM) connect images to a language model? What are the trade-offs among a projector, cross-attention, and a resampler?
 
 ### Key terms
 - **VLM (vision-language model)**: a model that handles images and text together.
@@ -830,9 +785,6 @@ Image → Vision encoder → Connector → Language model → Answer the questio
 
 ## 16. BPE
 
-### Question
-How does BPE (byte pair encoding) build a tokenizer's vocabulary?
-
 ### Key terms
 - **Tokenizer**: a tool that splits text into tokens and turns them into IDs.
 - **BPE**: repeatedly merges the most frequent adjacent pair of units into a new unit until the vocabulary reaches a set size.
@@ -881,9 +833,6 @@ Split into bytes → Count adjacent pairs → Merge the most frequent pair → R
 
 ## 17. Vocabulary Size
 
-### Question
-How do you trade off a tokenizer's vocabulary size? Is bigger better?
-
 ### Key terms
 - **Vocabulary size**: how many distinct tokens the tokenizer can use, such as 32K or 128K.
 - **Embedding table**: one vector per token, sized vocabulary × model dimension.
@@ -930,9 +879,6 @@ Vocabulary grows → Each text uses fewer tokens → Embedding and output layers
 ---
 
 ## 18. Temperature
-
-### Question
-What is temperature in generation, and what happens when you raise or lower it?
 
 ### Key terms
 - **Logits**: the raw scores the model assigns to each candidate token.
@@ -990,9 +936,6 @@ What does increasing temperature usually do?
 
 ## 19. Top-K & Top-P
 
-### Question
-How do top-k and top-p (nucleus sampling) differ, and when does each fit?
-
 ### Key terms
 - **Top-k**: keep only the k most probable tokens, renormalize, and sample; k is a fixed count.
 - **Top-p (nucleus sampling)**: add probabilities from highest to lowest and keep the smallest set whose total reaches p; the count varies.
@@ -1045,9 +988,6 @@ What defines Top-P sampling?
 ---
 
 ## 20. KV Cache
-
-### Question
-What is the KV cache, what does it save, and how do you estimate its size?
 
 ### Key terms
 - **KV cache**: stores every earlier token's K and V at every layer during generation so the next step doesn't recompute them.
@@ -1102,9 +1042,6 @@ What is the main benefit of KV caching?
 ---
 
 ## 21. BF16 vs FP16
-
-### Question
-BF16 and FP16 are both 16-bit. How do they differ, and why is BF16 common for training large models?
 
 ### Key terms
 - **The three parts of a float**: sign (plus or minus), exponent (sets the dynamic range), and mantissa (sets the precision).
@@ -1162,9 +1099,6 @@ What distinguishes BF16 from FP16?
 
 ## 22. FlashAttention
 
-### Question
-How does FlashAttention speed up attention, and does it change the result?
-
 ### Key terms
 - **HBM (high-bandwidth memory)**: the GPU's large but relatively slow memory.
 - **SRAM (on-chip memory)**: small but very fast.
@@ -1221,9 +1155,6 @@ What does FlashAttention primarily improve?
 
 ## 23. RLHF / PPO
 
-### Question
-How are RLHF and PPO related, and what are RLHF's steps?
-
 ### Key terms
 - **RLHF (reinforcement learning from human feedback)**: the full process of tuning a model with human preferences.
 - **Reward model**: a model that learns to predict which answer people prefer.
@@ -1273,9 +1204,6 @@ Supervised fine-tuning → Collect human preferences → Train a reward model �
 ---
 
 ## 24. DPO
-
-### Question
-What is DPO (direct preference optimization), and what are its pros and cons compared with PPO-style RLHF?
 
 ### Key terms
 - **Preference pair**: one example holds a prompt, a better answer (chosen), and a worse one (rejected).
@@ -1331,9 +1259,6 @@ What advantage does DPO have over traditional PPO-based RLHF?
 
 ## 25. Reducing Hallucination
 
-### Question
-Why do large language models hallucinate, and how can you reduce it?
-
 ### Key terms
 - **Hallucination**: the model states unsupported or wrong content as if it were true.
 - **RAG (retrieval-augmented generation)**: find reliable material first, then answer from it.
@@ -1383,9 +1308,6 @@ Retrieve reliable material → Answer from the material and tool results → Cit
 
 ## 26. MLA
 
-### Question
-What is MLA (multi-head latent attention)? Like GQA it saves KV cache, so how do they differ?
-
 ### Key terms
 - **MLA**: an attention design introduced in the DeepSeek models that caches K and V compressed into a small latent vector.
 - **Latent vector**: a compressed representation with far fewer dimensions.
@@ -1432,9 +1354,6 @@ The token's hidden vector → Compress into a latent vector and cache it → Pro
 ---
 
 ## 27. Speculative Decoding
-
-### Question
-How does speculative decoding speed up generation, and why doesn't output quality suffer?
 
 ### Key terms
 - **Draft model**: a small, fast model that guesses several tokens in a row.
@@ -1492,9 +1411,6 @@ What is the core idea of speculative decoding?
 
 ## 28. Perplexity
 
-### Question
-What is perplexity, how is it computed, and does it show whether a model is good?
-
 ### Key terms
 - **Perplexity (PPL)**: how surprised a model is by a test text; lower means it predicts the text better.
 - **Cross-entropy**: the average negative log of the probability the model gives the correct token.
@@ -1541,9 +1457,6 @@ Take the correct token's probability → Take the negative log → Average into 
 ---
 
 ## 29. Gradient Accumulation
-
-### Question
-What is gradient accumulation, and what should you watch for when using it?
 
 ### Key terms
 - **Batch size**: how many examples each model update uses.
@@ -1593,9 +1506,6 @@ Split into micro-batches → Compute and add up gradients one by one → Reach t
 
 ## 30. Catastrophic Forgetting
 
-### Question
-What is catastrophic forgetting, and how do you avoid it when fine-tuning?
-
 ### Key terms
 - **Catastrophic forgetting**: after further training on new data, abilities the model had clearly get worse.
 - **Replay**: mixing some original-task or general data into the new data.
@@ -1643,9 +1553,6 @@ Prepare new-task data → Mix in original and safety data → Limit learning rat
 ---
 
 ## 31. LoRA
-
-### Question
-What is LoRA, and why does it cut the resources needed for fine-tuning so much?
 
 ### Key terms
 - **Parameter-efficient fine-tuning (PEFT)**: adjusting model behavior by training only a few parameters.
@@ -1703,9 +1610,6 @@ What form does a LoRA update take?
 
 ## 32. QLoRA
 
-### Question
-What is QLoRA, and how does it let large models be fine-tuned on smaller GPUs?
-
 ### Key terms
 - **QLoRA (quantized LoRA)**: stores the frozen base model quantized to 4 bits and trains LoRA on top.
 - **NF4 (4-bit NormalFloat)**: a 4-bit format designed for weights that are roughly normally distributed.
@@ -1761,9 +1665,6 @@ Which quantization format is commonly used by QLoRA?
 
 ## 33. Prompt/Prefix/AdaLoRA
 
-### Question
-How do prompt tuning, prefix tuning, and AdaLoRA differ?
-
 ### Key terms
 - **Soft prompt**: learnable numeric vectors, like virtual tokens placed before the input.
 - **Prompt tuning**: adds learnable virtual tokens only before the input layer.
@@ -1809,9 +1710,6 @@ Prompt tuning: change only the input prefix → Prefix tuning: add K and V prefi
 ---
 
 ## 34. Full Fine-Tuning vs LoRA
-
-### Question
-How do you choose between full fine-tuning and LoRA?
 
 ### Key terms
 - **Full fine-tuning**: updates every weight in the model.
@@ -1860,9 +1758,6 @@ Define the task and validation data → Set a baseline with LoRA → Compare ful
 
 ## 35. LoRA Rank & Alpha
 
-### Question
-How should LoRA's rank and alpha be set, and what other hyperparameters affect the result?
-
 ### Key terms
 - **Hyperparameter**: a value set by people before training.
 - **Rank (r)**: the width of the low-rank matrices, which sets how much can change.
@@ -1910,9 +1805,6 @@ Choose target modules → Set rank and alpha → Pair with learning rate and dro
 ---
 
 ## 36. SFT Pipeline
-
-### Question
-What steps make up a complete SFT (supervised fine-tuning) pipeline?
 
 ### Key terms
 - **SFT (supervised fine-tuning)**: teaching a model how to answer a kind of request with "instruction → ideal answer" demonstrations.
@@ -1963,9 +1855,6 @@ Collect and clean data → Apply the chat template → Handle length and the los
 
 ## 37. RLHF Instability
 
-### Question
-Why is RLHF training often unstable, and how do you monitor and control it?
-
 ### Key terms
 - **Reward model**: an approximation of human preference, with blind spots.
 - **Reward hacking**: the model finds loopholes in the scorer and gets high scores while real quality drops.
@@ -2013,9 +1902,6 @@ The model generates answers → The reward model scores them → Subtract the KL
 ---
 
 ## 38. ORPO
-
-### Question
-What is ORPO, and how does it differ from DPO?
 
 ### Key terms
 - **ORPO (odds ratio preference optimization)**: merges learning from demonstrations and learning preferences into one training stage.
@@ -2065,9 +1951,6 @@ Preference pairs → Learn to generate the better answer → Widen its odds gap 
 
 ## 39. YaRN / LongLoRA
 
-### Question
-YaRN and LongLoRA both relate to extending context. What problem does each solve?
-
 ### Key terms
 - **Context window**: the most tokens a model can read at once.
 - **YaRN**: adjusts how RoPE's rotation frequencies are scaled and the attention temperature, so the model can handle positions beyond its training length.
@@ -2114,9 +1997,6 @@ Choose the target length → Adjust position frequencies with YaRN → Fine-tune
 ---
 
 ## 40. Overfitting
-
-### Question
-What is overfitting, and how do you spot and handle it when fine-tuning?
 
 ### Key terms
 - **Overfitting**: the model learns the training data too well, memorizing noise and coincidences instead of patterns that carry over to new data.
@@ -2170,9 +2050,6 @@ Record training and validation loss → Validation loss starts rising → Pick t
 
 ## 41. DAPT vs SFT
 
-### Question
-How does DAPT (domain-adaptive pretraining) differ from SFT (supervised fine-tuning), and when is DAPT needed?
-
 ### Key terms
 - **DAPT (domain-adaptive pretraining)**: continues next-token training on large amounts of raw domain text so the model becomes familiar with domain vocabulary and knowledge.
 - **SFT (supervised fine-tuning)**: teaches the model how to respond with "instruction → ideal answer" demonstrations.
@@ -2221,9 +2098,6 @@ Evaluate the base model in the domain → Run DAPT on domain text → Run SFT on
 
 ## 42. Evaluating Knowledge Regression
 
-### Question
-After fine-tuning, how do you evaluate whether the model has lost knowledge?
-
 ### Key terms
 - **Baseline**: the model before fine-tuning, used for comparison.
 - **Held-out test set**: questions kept out of training and reused unchanged every time.
@@ -2271,9 +2145,6 @@ Build a fixed test set → Check for data contamination → Compare scores befor
 ---
 
 ## 43. Target-only Masking
-
-### Question
-Why does SFT often compute the loss only on the answer (target-only masking), and how is it implemented?
 
 ### Key terms
 - **Labels**: the correct token the model should predict at each position.
@@ -2330,9 +2201,6 @@ Which ignore_index is commonly used for target-only masking?
 
 ## 44. Warmup & Cosine
 
-### Question
-What are warmup and cosine decay in a learning-rate schedule, and why use them?
-
 ### Key terms
 - **Learning rate**: the step size of each model update.
 - **Warmup**: at the start of training, the learning rate rises gradually from very small to the set maximum.
@@ -2381,9 +2249,6 @@ Learning rate starts at zero → Rises linearly to the maximum → Falls along a
 
 ## 45. NEFTune
 
-### Question
-What is NEFTune, and why does adding noise to embeddings improve instruction tuning?
-
 ### Key terms
 - **Embedding**: the numeric representation a token is turned into, the model's first-layer input.
 - **NEFTune (noisy embedding fine-tuning)**: adds a little random noise to input embeddings during instruction tuning, only in training.
@@ -2431,9 +2296,6 @@ Turn input tokens into embeddings → Add a small scaled noise → Train as usua
 ---
 
 ## 46. DP / TP / PP
-
-### Question
-How do data, tensor, and pipeline parallelism (DP, TP, PP) differ, and when do you use each?
 
 ### Key terms
 - **DP (data parallelism)**: every GPU holds the full model and processes different data, then gradients are synchronized.
@@ -2489,9 +2351,6 @@ What does tensor parallelism split?
 ---
 
 ## 47. ZeRO
-
-### Question
-What is ZeRO, and what does each of Stage 1, 2, and 3 save?
 
 ### Key terms
 - **ZeRO (zero redundancy optimizer)**: a memory optimization from DeepSpeed that shards training state across GPUs.
@@ -2549,9 +2408,6 @@ What does ZeRO Stage 3 additionally shard?
 
 ## 48. Packing
 
-### Question
-What is sequence packing in training, and what should you watch for?
-
 ### Key terms
 - **Padding**: meaningless tokens added to short samples so lengths in a batch match.
 - **Packing**: joining several short samples into one fixed-length sequence.
@@ -2599,9 +2455,6 @@ Several short samples → Join end to end to fill the sequence → Block-diagona
 ---
 
 ## 49. MT-Bench
-
-### Question
-What is MT-Bench, and what are the strengths and biases of using an LLM as the judge?
 
 ### Key terms
 - **MT-Bench (multi-turn benchmark)**: 80 questions with two turns each, covering writing, role-play, reasoning, math, coding, knowledge, and more.
@@ -2652,9 +2505,6 @@ Two-turn questions → Model answers → The judge scores or compares pairs → 
 
 ## 50. AdamW
 
-### Question
-What is AdamW, and how does it differ from Adam?
-
 ### Key terms
 - **Optimizer**: the algorithm that decides how parameters are updated.
 - **Adam**: keeps moving averages of each parameter's gradient (momentum) and squared gradient, giving each parameter its own effective step size.
@@ -2701,9 +2551,6 @@ Compute gradients → Update momentum and second moment → Update parameters wi
 ---
 
 ## 51. Multimodal RAG
-
-### Question
-How does multimodal RAG handle tables, charts, and images in documents?
 
 ### Key terms
 - **Multimodal RAG**: a question-answering system that searches not only text but also tables, charts, images, and layout.
@@ -2761,9 +2608,6 @@ How should multimodal RAG handle tables?
 
 ## 52. Ragas
 
-### Question
-What is Ragas, and what does each of its main metrics measure?
-
 ### Key terms
 - **Ragas (RAG assessment)**: an open-source tool for evaluating RAG systems.
 - **Faithfulness**: whether every claim in the answer is supported by the retrieved material.
@@ -2812,9 +2656,6 @@ Question, retrieved passages and answer → Retrieval metrics: precision and rec
 ---
 
 ## 53. Core Components of an Agent
-
-### Question
-What core components make up an AI agent?
 
 ### Key terms
 - **Model (LLM)**: understands, reasons, and decides the next step.
@@ -2867,9 +2708,6 @@ Goal → Plan → Use tools → Observe and update state → Finish or continue
 
 ## 54. Tool Calling
 
-### Question
-How does tool calling (function calling) work, and what security issues matter when implementing it?
-
 ### Key terms
 - **Tool calling**: the model outputs a structured request naming which tool to use and with what arguments.
 - **Tool definition**: a JSON Schema describing the tool's name, purpose, and argument types.
@@ -2919,9 +2757,6 @@ Provide tool definitions → The model outputs a call request → The applicatio
 
 ## 55. Parent-child Retrieval
 
-### Question
-What is parent-child retrieval, and what problem does it solve?
-
 ### Key terms
 - **Chunk**: a retrieval unit cut from a document.
 - **Child chunk**: a very small piece, such as a sentence or two, used for searching.
@@ -2969,9 +2804,6 @@ Split documents into parents and children → Search with children → Find thei
 ---
 
 ## 56. Hybrid Search / RRF
-
-### Question
-What is hybrid search, and how does RRF merge two sets of search results?
 
 ### Key terms
 - **Lexical search**: matches identical wording, typically with BM25; good for model numbers, names, and proper nouns.
@@ -3028,9 +2860,6 @@ Which retrieval methods are commonly combined in hybrid search?
 
 ## 57. Reranker
 
-### Question
-What is a reranker, and why not use it for retrieval directly?
-
 ### Key terms
 - **Bi-encoder**: turns the question and documents into vectors separately and compares similarity; document vectors can be precomputed, so it is fast.
 - **Cross-encoder**: feeds the question and each document into the model together to judge relevance; more accurate but slow.
@@ -3086,9 +2915,6 @@ When is a reranker typically used?
 
 ## 58. Lost in the Middle
 
-### Question
-What is "lost in the middle", and how do you deal with it in RAG?
-
 ### Key terms
 - **Lost in the middle**: when reading long input, models use information at the beginning and end better and more easily miss key information in the middle.
 - **U-shaped curve**: performance by the key information's position, high at both ends and low in the middle.
@@ -3139,9 +2965,6 @@ Key information in long input → In the middle it is easily missed → Reorder,
 
 ## 59. GraphRAG
 
-### Question
-What is GraphRAG, and when is it a better fit than ordinary RAG?
-
 ### Key terms
 - **Knowledge graph**: nodes for entities (people, organizations, events) and edges for relations, such as "company A → supplies → project B".
 - **Entity and relation extraction**: using an LLM to pull entities and their relations out of documents.
@@ -3190,9 +3013,6 @@ Documents → Extract entities and relations → Build the graph and summarize g
 ---
 
 ## 60. Billion-scale Vector Search
-
-### Question
-When vector data reaches hundreds of millions or billions of items, how do you do similarity search?
 
 ### Key terms
 - **ANN (approximate nearest neighbor)**: trades a little accuracy for speed instead of comparing against every vector.
@@ -3243,9 +3063,6 @@ Raw vectors are too large → IVF clustering narrows the search → PQ compresse
 ---
 
 ## 61. LangChain vs LangGraph
-
-### Question
-How do LangChain and LangGraph differ, and when do you need LangGraph?
 
 ### Key terms
 - **LangChain**: provides many ready-made parts (model interfaces, prompt templates, document loaders, vector store connectors, tool integrations), suited to chaining steps in a line.
@@ -3303,9 +3120,6 @@ What characterizes LangGraph?
 
 ## 62. Router vs Supervisor
 
-### Question
-In multi-agent systems, how do the router and supervisor dispatch patterns differ?
-
 ### Key terms
 - **Router**: looks at the request once and sends it down a fixed processing path, usually without stepping in again.
 - **Supervisor**: a coordinating agent that keeps watching progress and decides which sub-agent gets the next step.
@@ -3352,9 +3166,6 @@ Supervisor: dispatch subtasks → check results → continue, reassign or finish
 ---
 
 ## 63. Prompt Injection
-
-### Question
-What is prompt injection, and how do you defend against it?
 
 ### Key terms
 - **Prompt injection**: hiding malicious instructions in content the model will read so the system strays from its task.
@@ -3413,9 +3224,6 @@ What is a key defense against prompt injection?
 
 ## 64. Metadata / ACL
 
-### Question
-In RAG, how do metadata and ACLs ensure users see only content they're allowed to see?
-
 ### Key terms
 - **Metadata**: extra information describing a document, such as department, confidentiality level, date, and owning customer.
 - **ACL (access control list)**: records which people or groups may read the document.
@@ -3463,9 +3271,6 @@ Record permission metadata at indexing → The backend gets the user's identity 
 ---
 
 ## 65. Self-RAG
-
-### Question
-What is Self-RAG, and how does it differ from ordinary RAG?
 
 ### Key terms
 - **Self-RAG (self-reflective RAG)**: the model decides during generation whether to look things up and evaluates the material and its answer itself.
@@ -3515,9 +3320,6 @@ Decide whether retrieval is needed → Judge each passage's relevance → Genera
 ---
 
 ## 66. Code Interpreter Sandbox
-
-### Question
-When letting AI execute code (a code interpreter), how should the sandbox be designed?
 
 ### Key terms
 - **Code interpreter**: lets AI write and actually run programs, for example to analyze data, draw charts, or convert files.
@@ -3577,9 +3379,6 @@ Which statement about Docker sandboxes is correct?
 
 ## 67. Long-term Memory
 
-### Question
-How should an AI assistant's long-term memory be designed?
-
 ### Key terms
 - **Short-term (working) memory**: the current conversation, held in context and gone when it ends.
 - **Summary memory**: past conversations compressed into key points.
@@ -3627,9 +3426,6 @@ Pick out information worth remembering → Store it with source and time → Ret
 ---
 
 ## 68. Semantic Kernel
-
-### Question
-What is Semantic Kernel, and what teams and situations is it suited to?
 
 ### Key terms
 - **Semantic Kernel**: Microsoft's open-source SDK (C#, Python, Java) for integrating LLMs into existing enterprise applications.
@@ -3679,9 +3475,6 @@ Wrap existing functions as plugins → Register with the kernel → The model pi
 
 ## 69. Chunk Size
 
-### Question
-How do you decide the chunk size for RAG?
-
 ### Key terms
 - **Chunking**: cutting long documents into pieces before indexing.
 - **Chunk size**: each piece's length, usually counted in tokens.
@@ -3729,9 +3522,6 @@ Split by headings and paragraphs → Add a little overlap → Compare sizes on r
 ---
 
 ## 70. Query Rewrite
-
-### Question
-What approaches to query rewriting exist in RAG, and what should you watch for?
 
 ### Key terms
 - **Query rewriting**: turning colloquial, vague, or context-dependent questions into queries that search better, before retrieval.
@@ -3782,9 +3572,6 @@ The user's original question → Add context and formal terms → Generate one o
 ---
 
 ## 71. PagedAttention
-
-### Question
-What is PagedAttention, and what KV-cache problem does it solve?
 
 ### Key terms
 - **Fragmentation**: memory has many scattered free spaces, none big enough for a new request.
@@ -3841,9 +3628,6 @@ What is the core design of PagedAttention?
 
 ## 72. Continuous Batching
 
-### Question
-What is continuous batching, and why does it raise LLM inference throughput so much?
-
 ### Key terms
 - **Static batching**: a batch of requests starts together and ends only when the longest finishes.
 - **Continuous batching**: at every token-generation iteration, finished requests leave and new ones join.
@@ -3898,9 +3682,6 @@ What is the scheduling granularity of continuous batching?
 
 ## 73. AWQ vs GPTQ
 
-### Question
-How do AWQ and GPTQ, two 4-bit weight quantization methods, differ?
-
 ### Key terms
 - **PTQ (post-training quantization)**: quantizing a model after training, with no retraining.
 - **W4A16**: 4-bit weights with 16-bit activations.
@@ -3950,9 +3731,6 @@ Prepare calibration data → AWQ protects important channels or GPTQ compensates
 ---
 
 ## 74. TTFT / TPOT / ITL
-
-### Question
-What do TTFT, TPOT, and ITL each measure, and why look at them separately?
 
 ### Key terms
 - **TTFT (time to first token)**: from sending a request to receiving the first token, including queuing, prefill, and network.
@@ -4009,9 +3787,6 @@ What does TTFT stand for?
 
 ## 75. KV Cache Quantization
 
-### Question
-What is KV cache quantization, and what are its benefits and risks?
-
 ### Key terms
 - **KV cache quantization**: storing the K and V saved during generation at lower precision, for example from FP16 to FP8 or INT4.
 - **Scale**: the factor mapping values into the low-precision range, computed per token, per channel, or per head.
@@ -4067,9 +3842,6 @@ What is the most direct benefit of KV cache quantization?
 
 ## 76. TensorRT-LLM
 
-### Question
-What is TensorRT-LLM, and when is it worth using?
-
 ### Key terms
 - **TensorRT-LLM**: NVIDIA's open-source inference optimization library that makes LLMs faster and cheaper on NVIDIA GPUs.
 - **Kernel**: a low-level compute program that runs on the GPU.
@@ -4119,9 +3891,6 @@ Convert the model → Build an engine for the target GPU and settings → Apply 
 
 ## 77. llama.cpp / GGUF
 
-### Question
-What are llama.cpp and GGUF, and how do you choose a model file for running an LLM locally?
-
 ### Key terms
 - **llama.cpp**: an open-source inference framework in C/C++ that runs LLMs on CPUs, Apple Silicon, NVIDIA, and other hardware.
 - **GGUF**: the model file format llama.cpp uses, packing weights, tokenizer, and settings into one file.
@@ -4169,9 +3938,6 @@ Estimate available memory → Choose model size and quantization level → Set t
 ---
 
 ## 78. Blue-Green Deployment
-
-### Question
-What is blue-green deployment, and what should you watch for when using it for LLM services?
 
 ### Key terms
 - **Blue-green deployment**: two complete environments side by side, Blue running the current version and Green the new one, with traffic switched to Green once it passes tests.
@@ -4221,9 +3987,6 @@ Prepare and warm up the new environment → Verify quality and latency → Switc
 ---
 
 ## 79. Online vs Offline
-
-### Question
-How do the evaluation priorities of online and offline inference differ?
 
 ### Key terms
 - **Online inference**: real-time user interaction, such as chat or code completion; latency matters most.
@@ -4280,9 +4043,6 @@ What matters most for interactive online LLM inference?
 
 ## 80. API Gateway Protection
 
-### Question
-What protections should an LLM service's API gateway provide?
-
 ### Key terms
 - **API gateway**: the single entry point for all external requests before they reach backend services.
 - **Authentication**: confirming who you are, for example with an API key or OAuth token.
@@ -4332,9 +4092,6 @@ A request enters the gateway → Authenticate the identity → Check rate and qu
 ---
 
 ## 81. SSE
-
-### Question
-LLM chat interfaces often stream output with SSE. What is it, and what should you watch for when implementing it?
 
 ### Key terms
 - **SSE (server-sent events)**: a standard for a server to keep pushing new data to the browser over one long-lived HTTP connection.
@@ -4392,9 +4149,6 @@ What is the typical direction of SSE communication?
 
 ## 82. MoE Load Balancing
 
-### Question
-Why do MoE models need load balancing, and what approaches exist?
-
 ### Key terms
 - **Router**: picks a few experts for each token.
 - **Load balancing**: spreading tokens as evenly as possible across experts.
@@ -4444,9 +4198,6 @@ The router scores each token → Choose experts by score and load → Tokens ove
 
 ## 83. AI Gateway
 
-### Question
-What is an AI gateway, and how does it differ from an ordinary API gateway?
-
 ### Key terms
 - **AI gateway**: a middle layer between applications and LLM providers that offers one unified interface.
 - **Model routing**: choosing a model by task difficulty, cost, or latency.
@@ -4495,9 +4246,6 @@ The application sends a request → The gateway authenticates and checks quota �
 ---
 
 ## 84. Structured Output
-
-### Question
-How do you get a model to reliably output a given format such as JSON, and what can structured output guarantee?
 
 ### Key terms
 - **Structured output**: having the model output in a specified format so programs can read it directly.
@@ -4553,9 +4301,6 @@ What can constrained decoding guarantee?
 ---
 
 ## 85. Inference OOM
-
-### Question
-How do you analyze and handle out-of-memory (OOM) errors in an inference service?
 
 ### Key terms
 - **OOM (out of memory)**: errors or crashes from running out of memory.
@@ -4613,9 +4358,6 @@ What commonly causes OOM during highly concurrent decoding?
 
 ## 91. Decision models: when should AI choose an answer?
 
-### Question
-Some tasks only need "which one, yes or no, what score". When should you use a decision model instead of having a language model write an answer?
-
 ### Key terms
 - **Decision model**: returns a typed judgment, such as an option, yes/no, or a score, directly for a program to use.
 - **Routing**: sending a case down a processing path based on a judgment.
@@ -4663,9 +4405,6 @@ A case arrives → Use rules where they can decide → Otherwise a model chooses
 ---
 
 ## 92. Jev: turning support tickets into typed decisions
-
-### Question
-What is Jev, and how do you use it to turn support tickets into judgments a program can use?
 
 ### Key terms
 - **Jev**: TypeSafe's System One decision model, which takes the current state and predefined questions through an API and returns typed answers with probability information.
@@ -4716,9 +4455,6 @@ The ticket becomes the state → Split into department, urgency and impact quest
 
 ## 93. StartLux-Decision: tradeoffs of a self-hosted service
 
-### Question
-StartLux-Decision offers a downloadable decision model. What are the tradeoffs of hosting a judgment service yourself?
-
 ### Key terms
 - **StartLux-Decision**: a decision model with downloadable weights and inference code that takes state and options and returns a choice with each option's probability.
 - **Self-hosting**: running the model in an environment you manage, so data stays in.
@@ -4766,9 +4502,6 @@ Confirm the need to keep data local → Deploy weights and inference code → Co
 ---
 
 ## 94. Open d1: decisions from text, images, and audio
-
-### Question
-What versions of LiquidAI's Open d1 exist, and how do text, images, and audio take part in decisions?
 
 ### Key terms
 - **Open d1**: LiquidAI's open-weight decision models.
@@ -4820,9 +4553,6 @@ Choose the input type and version → Read the decision interface in the model c
 
 ## 95. Confidence and calibration: does 80% mean 80% correct?
 
-### Question
-A model returns a confidence of 80%. Does that really mean it is right eight times in ten, and how do you check?
-
 ### Key terms
 - **Probability**: the model's predicted distribution over the options.
 - **Confidence**: a single score an API derives from how concentrated the distribution is; it isn't necessarily the accuracy.
@@ -4872,9 +4602,6 @@ Collect cases with known answers → Group by predicted probability → Compare 
 
 ## 96. Decision models with RAG and LLMs: building a workflow
 
-### Question
-How do you connect a decision model, RAG, and a language model into one complete workflow, and how do you accept it?
-
 ### Key terms
 - **RAG**: retrieves relevant material as evidence.
 - **Decision model**: chooses the processing path.
@@ -4923,9 +4650,6 @@ Verify identity → Retrieve permitted evidence → The decision model chooses a
 ---
 
 ## 97. Beyond Jev: which decision models are worth studying?
-
-### Question
-Besides Jev, which decision models are worth studying, and how do you compare them?
 
 ### Key terms
 - **Decision model**: a model that reads data, compares options, and returns a judgment.

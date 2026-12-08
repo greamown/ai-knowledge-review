@@ -6,9 +6,6 @@ English text for the notes in `agent.zh.md`, matched by note number. The Chinese
 
 ## 1. What is an AI agent? How does it differ from a chatbot?
 
-### Question
-What is an AI agent, and how does it differ from a regular chatbot?
-
 ### Key terms
 - **Chatbot**: receives a message, returns some text, and is done.
 - **Agent**: given a goal, it decides the next step itself, calls tools, looks at the results, and decides whether to continue, until it finishes or gives up.
@@ -58,9 +55,6 @@ Goal and state → Decide → Run a tool → Observe the result → Update state
 ---
 
 ## 2. Design a production agent architecture.
-
-### Question
-Design an agent architecture that is ready for production.
 
 ### Key terms
 - **API gateway**: the entry point for every request; handles authentication and rate limits.
@@ -119,9 +113,6 @@ Observe the result → Update state → Back to the orchestrator
 
 ## 3. What is a coding agent at its core?
 
-### Question
-What is a coding agent (an AI that edits code and runs tests itself) at its core?
-
 ### Key terms
 - **LLM**: does the thinking: reads code and decides what to change or run next.
 - **Harness**: does the doing: provides the execution environment (file system, terminal, git, test tools) and controls what the model may do.
@@ -169,9 +160,6 @@ Task → Search and read → Edit files → Run tests → Read the result and de
 ---
 
 ## 4. What does the harness do in an agent system?
-
-### Question
-What is the harness responsible for in an agent system?
 
 ### Key terms
 - **Harness**: the program wrapped around the model that executes, controls, and coordinates. Think of it as the model's hands plus its safety rules.
@@ -228,9 +216,6 @@ What is a coding agent harness?
 
 ## 5. Why should agents not execute arbitrary shell commands directly?
 
-### Question
-Why shouldn't an agent run arbitrary shell commands directly?
-
 ### Key terms
 - **Arbitrary shell command**: whatever string the model produces is passed straight to a shell.
 - **Untrusted input**: model output can be manipulated by prompt injection or simply be wrong.
@@ -286,9 +271,6 @@ Why avoid execute_shell(anything)?
 
 ## 6. How does an agent decide when to call a tool?
 
-### Question
-How does an agent decide whether to answer directly or call a tool?
-
 ### Key terms
 - **Tool schema**: a tool's manual: name, purpose, and argument format.
 - **Tool call**: structured output from the model meaning "use this tool with these arguments".
@@ -335,9 +317,6 @@ Question, tool descriptions and context → Answer directly or propose a tool ca
 ---
 
 ## 7. What if the LLM invents an API parameter?
-
-### Question
-What do you do if the LLM makes up an API parameter that doesn't exist?
 
 ### Key terms
 - **Hallucination**: the model produces content that looks plausible but doesn't exist or is wrong.
@@ -393,9 +372,6 @@ After an LLM generates a tool call, what should a production system do next?
 ---
 
 ## 8. Is a system prompt saying "do not perform dangerous actions" enough?
-
-### Question
-Is writing "do not perform dangerous actions" in the system prompt enough to be safe?
 
 ### Key terms
 - **System prompt**: system-level instructions that shape the model's behavior.
@@ -455,9 +431,6 @@ In a production agent, which layer is the best security boundary?
 
 ## 9. How should agent tool permissions be designed?
 
-### Question
-How should an agent's tool permissions be designed?
-
 ### Key terms
 - **Least privilege**: grant only the permissions the task needs.
 - **Read-only**: reads without changing anything.
@@ -510,9 +483,6 @@ Read-only: run automatically → Reversible write: log and allow rollback → Hi
 
 ## 10. How do you prevent dangerous system commands?
 
-### Question
-How do you stop an agent from running dangerous system commands?
-
 ### Key terms
 - **Capability API**: a tool interface that offers only specific abilities.
 - **Container**: an execution environment isolated with operating-system features.
@@ -562,9 +532,6 @@ Capability API → Policy check → Sandbox isolation → Resource limits → Ex
 ---
 
 ## 11. What happens when an agent conversation gets too long?
-
-### Question
-An agent's conversation keeps growing until it exceeds the context or becomes expensive. What do you do?
 
 ### Key terms
 - **Context window**: the maximum number of tokens the model can read at once.
@@ -624,9 +591,6 @@ Which best describes the goal of context engineering?
 
 ## 12. What is the problem with a sliding window?
 
-### Question
-What goes wrong with a sliding window that keeps only the last N messages?
-
 ### Key terms
 - **Sliding window**: like looking through a window: as new messages come in, the oldest are pushed out.
 - **Persistent context**: information to keep for the whole task, such as rules, constraints, and decisions.
@@ -680,9 +644,6 @@ What is the greatest risk of a sliding window?
 ---
 
 ## 13. What is the risk of summary memory?
-
-### Question
-What are the risks of keeping conversation history as a summary?
 
 ### Key terms
 - **Summary memory**: condensing earlier turns into a natural-language summary that replaces the original.
@@ -741,9 +702,6 @@ What is the main risk of summary memory?
 
 ## 14. How do conversation history, memory, and RAG differ?
 
-### Question
-How do conversation history, memory, and RAG differ?
-
 ### Key terms
 - **Conversation history**: what has been said in this conversation.
 - **Memory**: information worth keeping across conversations, such as user preferences and past decisions.
@@ -797,9 +755,6 @@ Which correctly maps history, memory, and RAG?
 
 ## 15. How would you design long-term memory?
 
-### Question
-How would you design an agent's long-term memory?
-
 ### Key terms
 - **Memory extractor**: picks out information worth remembering from a conversation.
 - **Importance filter**: decides whether information matters enough to store.
@@ -850,9 +805,6 @@ Current question → Retrieve → Rank by relevance, importance and recency → 
 ---
 
 ## 16. What does a production RAG pipeline look like?
-
-### Question
-What does a RAG pipeline ready for production look like?
 
 ### Key terms
 - **Parsing**: turning raw documents such as PDFs and web pages into clean text and structure.
@@ -907,9 +859,6 @@ Question → Vector search plus BM25 → Candidates → Reranker → Top results
 
 ## 17. Is a larger RAG Top-K always better?
 
-### Question
-Is a larger top-K always better for RAG retrieval?
-
 ### Key terms
 - **Top-K**: the top K retrieved results that go into the prompt.
 - **Recall**: of the relevant content that exists, how much was found.
@@ -963,9 +912,6 @@ What can increasing RAG Top-K cause?
 ---
 
 ## 18. How do you build RAG for PDFs with images and tables?
-
-### Question
-A PDF contains images and tables. How should RAG handle it?
 
 ### Key terms
 - **Layout parsing**: recognizing the structure of a PDF page: headings, paragraphs, tables, images, captions.
@@ -1022,9 +968,6 @@ What is a good approach to multimodal RAG for PDFs?
 
 ## 19. What is ReAct?
 
-### Question
-What is ReAct, and how does it let an agent reason while it uses tools?
-
 ### Key terms
 - **ReAct (reason + act)**: the model alternates between reasoning and acting: think about the next step, do it, look at the result, and think again.
 - **Thought**: the model's analysis of the situation and plan for the next step.
@@ -1074,9 +1017,6 @@ Reason → Act → Observe → Back to reasoning
 ---
 
 ## 20. When do you need a planner agent?
-
-### Question
-When do you need a dedicated planner agent?
 
 ### Key terms
 - **Planner agent**: an agent that breaks a large task into subtasks and orders them.
@@ -1131,9 +1071,6 @@ For a fixed, predictable process, what should you usually prefer?
 ---
 
 ## 21. Are multiple agents always better than a single agent?
-
-### Question
-Is a multi-agent system always better than a single agent?
 
 ### Key terms
 - **Multi-agent**: several agents with separate roles that cooperate through messages, such as one researching, one writing, and one reviewing.
@@ -1194,9 +1131,6 @@ If each sequential step succeeds 95% of the time, what is the approximate probab
 
 ## 22. How do you break down agent latency?
 
-### Question
-How do you break down and analyze an agent's latency?
-
 ### Key terms
 - **Latency**: the time from the user's request to the response.
 - **TTFT**: the time until the first token appears.
@@ -1247,9 +1181,6 @@ Model inference and retrieval → Tools, network and queueing → Multiplied by 
 ---
 
 ## 23. How do you reduce latency for three independent APIs?
-
-### Question
-An agent needs to call three independent APIs. How do you reduce latency?
 
 ### Key terms
 - **Sequential**: each call starts after the previous one finishes.
@@ -1307,9 +1238,6 @@ Three independent APIs take 500 / 800 / 600 ms. What is their theoretical parall
 ---
 
 ## 24. How should a tool API timeout be handled?
-
-### Question
-A tool API the agent calls times out. How should it be handled?
 
 ### Key terms
 - **Timeout**: giving up on a call after waiting longer than a set time.
@@ -1370,9 +1298,6 @@ What is a sensible strategy for a tool API timeout?
 
 ## 25. Which metrics should you monitor for an agent?
 
-### Question
-Which metrics should you monitor for an agent in production?
-
 ### Key terms
 - **P50 / P95 / P99**: the median and tail percentiles of latency.
 - **TTFT / ITL**: time to the first token / the gap between tokens.
@@ -1421,9 +1346,6 @@ Speed → Usage and cost → Success and safety → Retrieval quality → Drill 
 ---
 
 ## 26. How do you evaluate an agent?
-
-### Question
-How do you evaluate whether an agent is good?
 
 ### Key terms
 - **Task success**: whether the task was really completed.
@@ -1481,9 +1403,6 @@ Why should agent evaluation go beyond the final answer?
 ---
 
 ## 27. Design an enterprise meeting copilot that produces live summaries, TODOs, and decisions, and remembers past meetings.
-
-### Question
-Design an enterprise meeting assistant that produces summaries, TODOs, and decisions in real time and remembers past meetings.
 
 ### Key terms
 - **ASR (speech recognition)**: turns speech into text.
