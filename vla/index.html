@@ -1038,51 +1038,6 @@
       }
     },
     {
-      "id": 24,
-      "title": "Q04｜如何設計 Sensor-to-Actuation P99 < 20 ms 的 Physical AI 系統？",
-      "answer": "問題：設計 60 FPS、1080p 相機的機器人感知—控制系統，要求端到端 P99 小於 20ms。\n\n容易理解答案：20 ms 是從感測到動作的整條路徑預算，不能只讓模型推論低於 20 ms。超時時也要有獨立的安全控制。\n\n詳細答案：\n先定義起點是曝光、影像到達或其他事件，終點是命令發送、致動器接受還是物理響應。60 FPS 的影格間隔約 16.7 ms，並不等於端到端延遲。以同一 frame ID 與可比時間戳量擷取、排隊、前處理、推論、規劃、通訊與致動；預配置 buffer、暖機、限制佇列並隔離控制迴路。各階段可分配預算，但不能把各階段 P99 的和當成精確 E2E P99。P99 達標也不保證最壞情況有界。\n\n追問：GPU 偶發延遲造成 Deadline Miss，如何確保安全？\n\n追問答案：獨立於 GPU 的控制迴路檢查結果年齡和 deadline。結果過期就禁止使用，依危害分析進入已驗證的降速、保持安全姿態或安全停車；不能一律沿用上次命令。壓測 GPU 搶占、感測器掉包與 watchdog 故障，量超時偵測及安全模式切換時間。\n\n量測與驗收：E2E P99、Jitter、Deadline Miss Rate、GPU Inference Latency、Power。\n\n評分重點：Real-time、Deadline、Fallback Controller。",
-      "topic": 4,
-      "flows": [
-        {
-          "caption": "Q04 圖示：由條件到驗證",
-          "steps": [
-            "感測與時間戳",
-            "有界佇列與推論",
-            "規劃與致動",
-            "過期或超時 → 安全控制"
-          ]
-        }
-      ],
-      "sources": [
-        {
-          "title": "ROS 2 即時設計",
-          "url": "https://design.ros2.org/articles/realtime_background.html"
-        }
-      ],
-      "en": {
-        "title": "Q04 | How would you design a Physical AI system with sensor-to-actuation P99 < 20 ms?",
-        "answer": "Question: How would you design a Physical AI system with sensor-to-actuation P99 < 20 ms?\n\nSimple answer: The 20 ms budget covers sensing through actuation, including waiting and transfers. An independent safety controller must handle stale or late results.\n\nDetailed answer:\nDefine boundaries, then measure the full path.\n\nDefine whether sensing starts at exposure or image arrival, and whether actuation ends at command dispatch, drive acceptance, or physical response. An initial budget is acquisition 4 ms, preprocessing 2 ms, inference 8 ms, planning 3 ms, communication/actuation 2 ms, plus 1 ms margin. Validate these budgets on hardware. Track frame IDs and aligned timestamps across the complete path, including queues, transfers, and synchronization. Summing stage P99 values does not give the exact end-to-end P99. Bound queues, prioritize fresh frames, isolate real-time work, preallocate memory, and warm up.\n\nIllustrative budget; measure end-to-end P99 rather than summing stage P99 values.\n\nFollow-up: How do you remain safe when GPU delays miss a deadline?\n\nFollow-up answer: A controller independent of the GPU checks result age and deadlines. Reject stale output and enter a validated safe state based on the hazard analysis, such as slowing or stopping. Do not blindly reuse the last command. Test timeout detection and transition time under contention and sensor loss.",
-        "flows": [
-          {
-            "caption": "Q04 diagram: constraints to validation",
-            "steps": [
-              "Timestamp sensing",
-              "Bound queues and inference",
-              "Plan and actuate",
-              "Stale or late result → safety controller"
-            ]
-          }
-        ],
-        "sources": [
-          {
-            "title": "ROS 2 real-time design",
-            "url": "https://design.ros2.org/articles/realtime_background.html"
-          }
-        ]
-      },
-      "interviewId": "Q04"
-    },
-    {
       "id": 25,
       "title": "GPU 偶發排程延遲導致控制週期超時，如何維持安全？",
       "answer": "GPU 超時時，獨立安全控制仍須準時運作。\n\n安全控制不得依賴 GPU 準時完成。由獨立即時 CPU 工作或 MCU 執行 Watchdog，檢查命令更新、感知資料年齡及有效期限；只看程序 heartbeat 不夠。每筆結果帶 frame ID 與期限，拒絕超時或亂序結果。在期限前預留 Fallback Controller 的執行與致動時間，依編碼器／IMU 等回饋降速、受控煞停或維持安全姿態。沿用上一筆命令必須有時間與狀態限制；連續有效結果及狀態檢查通過後才恢復。\n\n驗證最壞安全反應時間；停止方法由危害分析決定。\n\n面試延伸：原始 Q4 追問。注入 GPU 卡頓、相機中斷與通訊異常，驗證偵測＋切換＋安全動作的最壞反應時間符合危害容許範圍。Fallback 本身也需驗證；安全姿態或停止方式依機構與危害而定。",
@@ -1123,67 +1078,6 @@
           }
         ]
       }
-    },
-    {
-      "id": 26,
-      "title": "Q05｜如何將 Jetson 視覺模型移植至 AMD 異質運算平台？",
-      "answer": "問題：將 NVIDIA Jetson 上的視覺模型移植至 AMD 異質平台，如何執行？\n\n容易理解答案：移植要先做到結果一致，再找 AMD 目標硬體真正支援的執行路徑。模型檔能載入不代表整條系統已移植成功。\n\n詳細答案：\n固定模型、資料與前後處理建立 Jetson 基準，再確認 AMD 的 GPU、NPU 或 Adaptive SoC 型號與支援矩陣。檢查 ONNX opset、動態 shape、layout、自訂 CUDA/TensorRT plugin 替代方案。依裝置選 ROCm/MIGraphX、Ryzen AI 或 Vitis AI 等相容路徑；先比數值與任務品質，再 profile CPU fallback、資料搬移、前後處理、記憶體與功耗。工具與 EP 的可用性要依實際版本確認。\n\n追問：推論快 40%，端到端只快 8%，原因何在？\n\n追問答案：先釐清『快 40%』是耗時下降 40% 還是吞吐提高 40%。若原推論占總耗時 20%，只有該段耗時下降 40%，整體耗時就只降 0.2×0.4=8%。以各段同一請求的 trace 驗證比例，再優化占比較大的前後處理或搬移；這是 Amdahl 定律的例子。\n\n量測與驗收：FPS、E2E Latency、Peak Memory、Power、Accuracy。\n\n評分重點：Amdahl's Law、模型可攜性、Profiler。",
-      "topic": 3,
-      "flows": [
-        {
-          "caption": "Q05 圖示：由條件到驗證",
-          "steps": [
-            "建立 Jetson 基準",
-            "確認目標裝置與算子支援",
-            "先驗品質與數值",
-            "再優化完整 pipeline"
-          ]
-        }
-      ],
-      "sources": [
-        {
-          "title": "AMD MIGraphX EP",
-          "url": "https://onnxruntime.ai/docs/execution-providers/MIGraphX-ExecutionProvider.html"
-        },
-        {
-          "title": "ROCm EP 淘汰說明",
-          "url": "https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html"
-        },
-        {
-          "title": "Vitis AI EP",
-          "url": "https://onnxruntime.ai/docs/execution-providers/Vitis-AI-ExecutionProvider.html"
-        }
-      ],
-      "en": {
-        "title": "Q05 | How would you port a Jetson vision model to an AMD heterogeneous platform?",
-        "answer": "Question: How would you port a Jetson vision model to an AMD heterogeneous platform?\n\nSimple answer: First reproduce the output correctly on the target AMD device. Then optimize the supported execution path and the complete pipeline.\n\nDetailed answer:\nIdentify the AMD device before choosing deployment tools.\n\nFix the model, dataset, and preprocessing/postprocessing; establish Jetson accuracy, latency, memory, and power baselines. Identify the target AMD chip, OS, and tool versions. Check ONNX opset, operators, dynamic shapes, layout, and replacements for TensorRT plugins/custom CUDA. Supported GPUs can use ROCm/MIGraphX or ONNX Runtime MIGraphX EP; verify Ryzen AI/Vitis AI routes for the specific NPU or Adaptive SoC. Establish correctness before assessing FP16/INT8, allocation, transfers, and the full pipeline.\n\nGPU, NPU, and Adaptive SoC support matrices differ; validate device/version compatibility.\n\nFollow-up: Why does a 40% inference-time reduction yield only an 8% end-to-end reduction?\n\nFollow-up answer: If inference originally accounts for 20% of total time, reducing only that stage by 40% cuts total time by 0.2 x 0.4 = 8%. Confirm the timing fractions with request traces. Clarify whether '40% faster' means less time or more throughput before using the formula.",
-        "flows": [
-          {
-            "caption": "Q05 diagram: constraints to validation",
-            "steps": [
-              "Record the Jetson baseline",
-              "Check target support",
-              "Validate outputs",
-              "Optimize the full pipeline"
-            ]
-          }
-        ],
-        "sources": [
-          {
-            "title": "AMD MIGraphX EP",
-            "url": "https://onnxruntime.ai/docs/execution-providers/MIGraphX-ExecutionProvider.html"
-          },
-          {
-            "title": "ROCm EP deprecation",
-            "url": "https://onnxruntime.ai/docs/execution-providers/ROCm-ExecutionProvider.html"
-          },
-          {
-            "title": "Vitis AI EP",
-            "url": "https://onnxruntime.ai/docs/execution-providers/Vitis-AI-ExecutionProvider.html"
-          }
-        ]
-      },
-      "interviewId": "Q05"
     },
     {
       "id": 27,
@@ -1228,59 +1122,6 @@
       }
     },
     {
-      "id": 28,
-      "title": "Q06｜ROS 2 感知節點偶爾發生 100 ms 延遲尖峰，如何排查？",
-      "answer": "問題：ROS 2 Perception Node 偶發 100ms Spike，如何排查？\n\n容易理解答案：先找 100 ms 花在傳輸、等待排程還是真正計算，再改 ROS 2 設定。看到尖峰就換 Executor，可能只是換一個地方等。\n\n詳細答案：\n用訊息 ID 串起 capture、publish、DDS take、callback start/end、推論 start/end 與輸出。搭配 ROS trace、OS scheduling trace 和 runtime profiler：傳輸慢查重傳與背壓；ready 後等很久查 Executor、Callback Group、CPU contention；callback wall time 高但 CPU time 低查鎖、I/O 與 GPU 等待。依證據測 affinity、預配置與排程策略；多執行緒 Executor 不代表互斥 callback 能並行。\n\n追問：Reliable QoS 一定優於 Best Effort 嗎？\n\n追問答案：不一定。Reliable 追求可靠傳遞，重傳與背壓可能讓影像過時；即時感知常更重視新鮮度，可評估 Best Effort、小 queue depth 與過期丟棄。設定也要符合 publisher/subscriber QoS 相容性。控制命令若要求可靠交付，應另外設計確認、deadline 與安全降級，不能把所有 topic 一律改成 Best Effort。\n\n量測與驗收：P99／P99.9、Jitter、Drop Rate、Deadline Miss、CPU Utilization。\n\n評分重點：ROS 2、DDS、即時排程。",
-      "topic": 4,
-      "flows": [
-        {
-          "caption": "Q06 圖示：由條件到驗證",
-          "steps": [
-            "同訊息 trace",
-            "拆傳輸、等待、執行",
-            "一次隔離一個原因",
-            "驗 P99、丟幀與新鮮度"
-          ]
-        }
-      ],
-      "sources": [
-        {
-          "title": "ROS 2 官方追蹤工具",
-          "url": "https://github.com/ros2/ros2_tracing"
-        },
-        {
-          "title": "ROS 2 即時設計",
-          "url": "https://design.ros2.org/articles/realtime_background.html"
-        }
-      ],
-      "en": {
-        "title": "Q06 | How would you investigate occasional 100 ms spikes in a ROS 2 perception node?",
-        "answer": "Question: How would you investigate occasional 100 ms spikes in a ROS 2 perception node?\n\nSimple answer: Locate whether the 100 ms spike is transport, scheduling wait or actual execution before changing ROS settings.\n\nDetailed answer:\nMeasure transport, scheduling waits, and callback execution separately.\n\nDistinguish callback execution, scheduling wait, and image age. Trace message IDs through capture, publish, reception/availability, callback start, inference, callback end, and control output. Use ros2_tracing/LTTng with kernel scheduling traces, DDS statistics, and inference profiling. Slow transport suggests DDS/retransmission/backpressure; waiting after readiness suggests executor, callback groups, or CPU contention. Wall time much larger than CPU time suggests locks, I/O, GPU waits, or preemption. Increased CPU time suggests allocation, page faults, or throttling.\n\nCorrelate ROS, OS, DDS, and inference traces using the same message ID.\n\nFollow-up: Is Reliable QoS always better than Best Effort?\n\nFollow-up answer: No. Retransmission and backpressure can make sensor data stale. Test Best Effort with bounded queues where freshness matters, while checking publisher/subscriber compatibility. Reliable control commands may need a separate acknowledgement, deadline and safety design.",
-        "flows": [
-          {
-            "caption": "Q06 diagram: constraints to validation",
-            "steps": [
-              "Trace one message",
-              "Separate transport, wait and execution",
-              "Isolate one cause",
-              "Check P99, drops and freshness"
-            ]
-          }
-        ],
-        "sources": [
-          {
-            "title": "Official ROS 2 tracing tools",
-            "url": "https://github.com/ros2/ros2_tracing"
-          },
-          {
-            "title": "ROS 2 real-time design",
-            "url": "https://design.ros2.org/articles/realtime_background.html"
-          }
-        ]
-      },
-      "interviewId": "Q06"
-    },
-    {
       "id": 29,
       "title": "Reliable QoS 一定比 Best Effort 更適合即時控制嗎？",
       "answer": "可靠交付與準時完成要分別設計。\n\n不一定。Reliability 與 Deadline 是不同要求：Reliable 著重可靠交付，重傳、緩衝或背壓可能增加延遲；Best Effort 不保證交付，也不保證期限。高頻影像可評估 Best Effort 與小佇列以重視新鮮度，但需處理連續丟包。離散模式切換可採可靠傳輸、應用層確認、序號與逾時處理。依訊息語意、有效期限及失效後果選擇，並確認 publisher／subscriber QoS 相容。\n\nDeadline QoS 不保證 callback 或完整控制路徑準時完成。\n\n面試延伸：原始 Q6 追問。Deadline QoS 監測預期訊息間隔，不保證 callback 或端到端執行期限；Lifespan 限制訊息有效期，Liveliness 反映活性。兩種 reliability 都需資料年齡檢查、Watchdog 與安全 fallback；Reliable 不等於致動器已執行命令。",
@@ -1321,117 +1162,6 @@
           }
         ]
       }
-    },
-    {
-      "id": 30,
-      "title": "Q21｜單眼深度估測如何取得可信的公尺尺度，並偵測不可靠的預測？",
-      "answer": "問題：你在室內資料集訓練單眼深度估測模型，部署到移動機器人後，室外強光、反光玻璃及不同焦距鏡頭使深度誤差變大。目標平台可用記憶體 2 GB、推論 P99 < 25 ms、輸出至少 30 FPS。如何設計模型與評估，讓輸出具有可信的公尺尺度（metric depth），且能偵測不可靠預測？\n\n容易理解答案：單張照片通常只能告訴你前後遠近，無法單靠幾何保證是幾公尺。公尺尺度必須有額外依據，玻璃等不可靠區域也要能標出。\n\n詳細答案：\n說清楚 metric scale 來自具公尺標註的訓練/校準、已知尺寸、立體/深度教師或可靠場景約束；相機內參用來解釋成像幾何，本身不足以解決單眼絕對尺度歧義。分開訓練/測試的相機與場景，按距離、玻璃、強光和運動分層量 Abs Rel、RMSE(m)、δ<1.25 與近障漏檢。以 confidence/uncertainty mask 標記不可靠區域，並驗證信心是否校準。壓縮後在目標硬體熱穩態測 2 GB、P99 <25 ms、至少 30 FPS，推論與完整 pipeline 延遲分開報告。\n\n追問：如果在公開資料集上 Abs Rel 改善 10%，但玻璃門附近的障礙物漏檢率增加，你會批准部署嗎？如何設定安全閘門？\n\n追問答案：不能以平均 Abs Rel 改善就放行。玻璃門和近距離障礙物要各設漏檢上限，與現行基準在同一場景配對比較並考慮樣本量/信賴區間。安全閘門失敗就擋發佈；低信心區域採經驗證的降速或其他感測器，不把高信心當成安全證明。\n\n量測與驗收：Abs Rel、RMSE (m)、δ<1.25、近距離障礙物漏檢率、P99 Latency、Peak RSS、FPS、功耗。報告按場景分層的指標，而不只全域平均。\n\n評分重點：尺度歧義與校準 3；域外測試／不確定性 3；延遲／記憶體分析 2；安全部署準則 2。",
-      "topic": 3,
-      "flows": [
-        {
-          "caption": "Q21 圖示：由條件到驗證",
-          "steps": [
-            "交代公尺尺度來源",
-            "跨鏡頭與場景測試",
-            "不確定區域標記",
-            "按安全場景設品質與延遲門檻"
-          ]
-        }
-      ],
-      "en": {
-        "title": "Q21 | How does monocular depth estimation get a trustworthy metric scale and flag unreliable predictions?",
-        "answer": "Question: How does monocular depth estimation get a trustworthy metric scale and flag unreliable predictions?\n\nSimple answer: One image usually gives relative depth, not guaranteed meters. Metric scale needs an additional source of scale, and unreliable regions must be flagged.\n\nDetailed answer:\nAbsolute scale requires metric-labeled supervision/calibration, known dimensions, stereo/depth teacher signals or reliable scene constraints. Intrinsics describe imaging geometry but cannot alone resolve monocular scale ambiguity. Hold out cameras and domains; report Abs Rel, RMSE in meters, delta<1.25 and near-obstacle misses by distance, material, lighting and motion. Calibrate uncertainty masks. After compression, test the target device in thermal steady state for the 2 GB budget, inference P99 below 25 ms and at least 30 FPS; report inference and full-pipeline latency separately.\n\nFollow-up: Would you deploy if average Abs Rel improves but glass-door obstacle misses increase?\n\nFollow-up answer: No, not on the average alone. Set explicit gates for glass and nearby obstacles, compare matched scenes against the baseline, and account for sample size and uncertainty. Block unsafe releases; validate slow-down or another sensor for uncertain regions.",
-        "flows": [
-          {
-            "caption": "Q21 diagram: constraints to validation",
-            "steps": [
-              "Identify the scale source",
-              "Test cameras and domains",
-              "Mark uncertainty",
-              "Gate safety slices and latency"
-            ]
-          }
-        ]
-      },
-      "interviewId": "Q21"
-    },
-    {
-      "id": 31,
-      "title": "Q22｜影片深度估測閃爍導致反覆剎車，如何兼顧時序穩定與資料新鮮度？",
-      "answer": "問題：一台 60 FPS 相機的機器人使用逐幀深度模型，單幀推論 12 ms，但在轉彎時深度圖出現閃爍，造成規劃器反覆剎車。系統 Sensor-to-Planning P99 必須 < 25 ms，不能無限制累積影格。你如何降低 temporal flicker，同時避免輸出過時的深度？\n\n容易理解答案：深度圖要穩，但也要夠新。把舊畫面平均得很漂亮，若機器人已經轉彎，規劃器拿到的仍可能是錯的世界。\n\n詳細答案：\n量影像曝光時間、queue、推論與規劃取用時的 frame age。可用位姿/光流將過去深度 warp 到現在，再用 occlusion、motion boundary 與 confidence gating 拒絕不可靠歷史；也可訓練 temporal loss 或輕量 recurrent state。使用有界 queue 與 latest-frame-wins，避免 12 ms 推論之外的等待累積。分開驗 temporal error、深度準確度、誤剎車與 E2E P99。\n\n追問：加入三幀時序融合後，Temporal Error 下降 30%，但 Frame Age P99 由 18 ms 變 45 ms，你會如何重新設計？\n\n追問答案：45 ms 已超過本題 <25 ms 的新鮮度/時序需求，不能因閃爍變少就接受。改用只讀過去的 causal fusion，不等待未來幀，縮小歷史狀態、丟棄過期輸入，融合成本仍要計入 deadline。轉彎與遮擋處降低歷史權重；若來不及，輸出當前有效結果或安全降級，重測 frame age。\n\n量測與驗收：Depth Temporal Warping Error、Abs Rel、Frame Age P99、Sensor-to-Planning P99、Deadline Miss Rate、GPU/CPU Memory、Braking False Positive Rate。\n\n評分重點：Temporal modeling 3；遮擋／運動誤差處理 2；Queue / Deadline 設計 3；端到端量測 2。",
-      "topic": 4,
-      "flows": [
-        {
-          "caption": "Q22 圖示：由條件到驗證",
-          "steps": [
-            "當前幀加過去狀態",
-            "warp 對齊與遮擋檢查",
-            "因果融合、拒絕過期資料",
-            "量新鮮度與規劃安全"
-          ]
-        }
-      ],
-      "en": {
-        "title": "Q22 | Flickering video depth makes the robot brake repeatedly: how do you balance temporal stability and freshness?",
-        "answer": "Question: Flickering video depth makes the robot brake repeatedly: how do you balance temporal stability and freshness?\n\nSimple answer: Stable depth is useful only if it is fresh. Averaging old frames can produce a smooth but outdated view during a turn.\n\nDetailed answer:\nMeasure stability and freshness together, and make history easy to drop.\n\nSplit the time first: image timestamp, queueing, model execution, and the frame age when the planner reads the result. A 12 ms per-frame inference does not mean sensor-to-planning P99 < 25 ms. To reduce flicker, warp the previous depth into the current frame with optical flow or pose, add a temporal consistency loss in training, or fuse a short window; but fusion smears at motion occlusions and object boundaries. Use occlusion masks, motion boundaries, and confidence gating to decide when to discard past estimates. Use a bounded queue (for example latest-frame-wins) so a backlog cannot make outputs ever older.\n\nFusion reduces flicker, but each frame you wait for adds latency; hold the limit with frame-age P99 and deadline miss rate.\n\nFollow-up: Three-frame fusion reduces temporal error but raises frame age to 45 ms. How do you redesign it?\n\nFollow-up answer: It fails the stated timing goal. Use causal fusion without waiting for future frames, shrink retained state and discard expired inputs. Gate history at turns and occlusions, budget fusion cost, and use current valid output or a verified safe degradation if the deadline cannot be met.",
-        "flows": [
-          {
-            "caption": "Q22 diagram: constraints to validation",
-            "steps": [
-              "Use current frame and past state",
-              "Warp and check occlusion",
-              "Fuse causally and reject stale data",
-              "Measure freshness and safety"
-            ]
-          }
-        ]
-      },
-      "interviewId": "Q22"
-    },
-    {
-      "id": 32,
-      "title": "Q27｜如何為 AMR 的感知到規劃管線建立 SIL／HIL 自動化 Regression Suite？",
-      "answer": "問題：你需要驗證 AMR 的 Camera→Depth→Obstacle Detection→Planning 管線。目標 Sensor-to-Planning P99 < 40 ms、Deadline Miss Rate < 0.1%，並且不能因模型量化導致安全相關的障礙物漏檢增加。驗證環境包含 Gazebo 模擬、SIL、HIL 和真機，如何建立能自動執行的 Regression Suite？\n\n容易理解答案：SIL 測軟體在模擬環境的行為，HIL 加入真實硬體與 I/O 時序。模擬跑得快，不能證明真機在壅塞或掉包時也安全。\n\n詳細答案：\n用版本化 scenario matrix 覆蓋速度、光照、障礙物、掉包、時鐘偏移、CPU/GPU 競爭和熱穩態。單元測數值，SIL 測感知/規劃行為，HIL 測真實 I/O 與故障注入，真機再驗安全場景。明確區分 simulation time 和 wall clock，以 frame ID 量 capture-to-planning P99 <40 ms、miss rate <0.1%，同一 golden dataset 比量化前後的分組漏檢率。安全控制與 safe-stop 另行驗證，任何安全閘門失敗就擋發佈。\n\n追問：SIL 的 P99 為 25 ms，但 HIL 的 P99 為 70 ms。你如何證明問題來自 DDS、Driver、DMA、Clock Synchronization 或推論排程，而不是隨意增加 Timeout？\n\n追問答案：先量時鐘偏差，確保跨節點時間可比較；依每幀標記曝光、driver 收到、DMA 完成、DDS publish/take、callback、推論與規劃。哪一段在 HIL 多了等待，就針對該段做替換/隔離實驗，例如固定 affinity、繞過網路或預錄輸入。以尖峰隨單變因消失/重現來支持歸因，不能只提高 timeout 讓報表過關。\n\n量測與驗收：Sensor-to-Planning P99/P99.9、Deadline Miss Rate、Obstacle False Negative Rate、Near-miss／Collision Count、Scenario Coverage、Fault Recovery Time、GPU/CPU Peak Memory、Energy／Frame。\n\n評分重點：驗證層級與場景設計 3；端到端時序／Tracing 3；安全與精度回歸 3；CI／可重現性 1。",
-      "topic": 4,
-      "flows": [
-        {
-          "caption": "Q27 圖示：由條件到驗證",
-          "steps": [
-            "單元數值測試",
-            "SIL 行為回放",
-            "HIL I/O 與故障注入",
-            "真機安全及 CI 放行閘門"
-          ]
-        }
-      ],
-      "sources": [
-        {
-          "title": "ros2_tracing",
-          "url": "https://github.com/ros2/ros2_tracing"
-        }
-      ],
-      "en": {
-        "title": "Q27 | How do you build an automated SIL / HIL regression suite for an AMR perception-to-planning pipeline?",
-        "answer": "Question: How do you build an automated SIL / HIL regression suite for an AMR perception-to-planning pipeline?\n\nSimple answer: SIL tests software behavior in simulation; HIL adds actual hardware and I/O timing. A fast simulation does not establish real-device deadlines or safety.\n\nDetailed answer:\nValidate in layers, measure end-to-end timing, and block releases on safety gates.\n\nDefine data contracts and a traceable scenario matrix first: speed, lighting, obstacle size and direction, sensor dropouts, clock skew, CPU / GPU contention, and thermal steady state. Use four layers: unit and operator correctness; SIL for perception and planning behavior; HIL for real I/O timing with fault injection; and the real robot for safety scenarios. Measure capture-to-planning P99 (target < 40 ms, deadline miss rate < 0.1%) with ROS 2 tracing and consistent cross-node timestamps, not just inference time, and keep simulation time and wall-clock time clearly apart. Before and after quantization, compare per-scene accuracy, false negatives, and worst-case risk on the same golden dataset. CI produces a versioned report and blocks the release when a safety gate fails. Validate safe-stop and degraded modes on their own; the model must not decide emergency stops alone.\n\nPassing in SIL does not mean passing in HIL: simulated time hides the real latency of DDS, drivers, and DMA.\n\nFollow-up: SIL P99 is 25 ms but HIL is 70 ms. How do you prove the cause?\n\nFollow-up answer: First measure clock error. Timestamp exposure, driver receipt, DMA completion, DDS publish/take, callbacks, inference and planning for each frame. Isolate the stage that gains delay using controlled substitutions such as fixed affinity or recorded input. Show the spike disappears and returns with the change; raising the timeout is not a diagnosis.",
-        "flows": [
-          {
-            "caption": "Q27 diagram: constraints to validation",
-            "steps": [
-              "Unit correctness",
-              "SIL behavior replay",
-              "HIL I/O and fault injection",
-              "Real-device safety and CI gates"
-            ]
-          }
-        ],
-        "sources": [
-          {
-            "title": "ros2_tracing",
-            "url": "https://github.com/ros2/ros2_tracing"
-          }
-        ]
-      },
-      "interviewId": "Q27"
     }
   ],
   "quiz": [
@@ -1964,28 +1694,6 @@
       }
     },
     {
-      "id": 24,
-      "prompt": "如何設計 Sensor-to-Actuation P99 < 20 ms 的 Physical AI 系統？",
-      "options": [
-        "把各階段 P99 相加即可證明達標",
-        "只量 GPU kernel 的時間",
-        "定義邊界並追蹤完整控制路徑，實測端到端分布",
-        "提高相機 FPS 就保證小於 20 ms"
-      ],
-      "correct": 2,
-      "explain": "問題：設計 60 FPS、1080p 相機的機器人感知—控制系統，要求端到端 P99 小於 20ms。\n\n容易理解答案：20 ms 是從感測到動作的整條路徑預算，不能只讓模型推論低於 20 ms。超時時也要有獨立的安全控制。\n\n詳細答案：\n先定義起點是曝光、影像到達或其他事件，終點是命令發送、致動器接受還是物理響應。60 FPS 的影格間隔約 16.7 ms，並不等於端到端延遲。以同一 frame ID 與可比時間戳量擷取、排隊、前處理、推論、規劃、通訊與致動；預配置 buffer、暖機、限制佇列並隔離控制迴路。各階段可分配預算，但不能把各階段 P99 的和當成精確 E2E P99。P99 達標也不保證最壞情況有界。\n\n追問：GPU 偶發延遲造成 Deadline Miss，如何確保安全？\n\n追問答案：獨立於 GPU 的控制迴路檢查結果年齡和 deadline。結果過期就禁止使用，依危害分析進入已驗證的降速、保持安全姿態或安全停車；不能一律沿用上次命令。壓測 GPU 搶占、感測器掉包與 watchdog 故障，量超時偵測及安全模式切換時間。\n\n量測與驗收：E2E P99、Jitter、Deadline Miss Rate、GPU Inference Latency、Power。\n\n評分重點：Real-time、Deadline、Fallback Controller。",
-      "en": {
-        "prompt": "How would you design a Physical AI system with sensor-to-actuation P99 < 20 ms?",
-        "options": [
-          "Sum stage P99 values to prove compliance",
-          "Measure only GPU kernel time",
-          "Define boundaries and trace the complete path to measure end-to-end latency",
-          "Higher camera FPS guarantees less than 20 ms"
-        ],
-        "explain": "Question: How would you design a Physical AI system with sensor-to-actuation P99 < 20 ms?\n\nSimple answer: The 20 ms budget covers sensing through actuation, including waiting and transfers. An independent safety controller must handle stale or late results.\n\nDetailed answer:\nDefine boundaries, then measure the full path.\n\nDefine whether sensing starts at exposure or image arrival, and whether actuation ends at command dispatch, drive acceptance, or physical response. An initial budget is acquisition 4 ms, preprocessing 2 ms, inference 8 ms, planning 3 ms, communication/actuation 2 ms, plus 1 ms margin. Validate these budgets on hardware. Track frame IDs and aligned timestamps across the complete path, including queues, transfers, and synchronization. Summing stage P99 values does not give the exact end-to-end P99. Bound queues, prioritize fresh frames, isolate real-time work, preallocate memory, and warm up.\n\nIllustrative budget; measure end-to-end P99 rather than summing stage P99 values.\n\nFollow-up: How do you remain safe when GPU delays miss a deadline?\n\nFollow-up answer: A controller independent of the GPU checks result age and deadlines. Reject stale output and enter a validated safe state based on the hazard analysis, such as slowing or stopping. Do not blindly reuse the last command. Test timeout detection and transition time under contention and sensor loss."
-      }
-    },
-    {
       "id": 25,
       "prompt": "GPU 偶發排程延遲導致控制週期超時，如何維持安全？",
       "options": [
@@ -2005,28 +1713,6 @@
           "GPU stream priority guarantees safety"
         ],
         "explain": "Independent safety control must stay timely during GPU overruns.\n\nSafety must not depend on timely GPU completion. An independent real-time CPU task or MCU watchdog checks command updates, perception age, and expiry; process heartbeat alone is insufficient. Tag results with frame IDs and deadlines and reject expired or out-of-order results. Reserve time before the deadline for a bounded fallback controller and actuation. Use encoder/IMU feedback to reduce speed, stop under control, or maintain a safe pose. Reusing the last command needs time and state limits. Recover only after consecutive valid results and state checks.\n\nValidate worst-case safety response time; stopping behavior follows hazard analysis.\n\nInterview insight: Original Q4 follow-up. Inject GPU stalls, camera loss, and communication faults; verify worst-case detection, switching, and safe-action time against the hazard tolerance. Validate the fallback itself; the safe pose or stopping method depends on the mechanism and hazard."
-      }
-    },
-    {
-      "id": 26,
-      "prompt": "如何將 Jetson 視覺模型移植至 AMD 異質運算平台？",
-      "options": [
-        "改權重副檔名即可部署",
-        "所有 AMD 裝置都用相同 runtime",
-        "先固定基準，再依目標硬體驗證相容性與完整 pipeline",
-        "只比較 NVIDIA 與 AMD 的 TOPS"
-      ],
-      "correct": 2,
-      "explain": "問題：將 NVIDIA Jetson 上的視覺模型移植至 AMD 異質平台，如何執行？\n\n容易理解答案：移植要先做到結果一致，再找 AMD 目標硬體真正支援的執行路徑。模型檔能載入不代表整條系統已移植成功。\n\n詳細答案：\n固定模型、資料與前後處理建立 Jetson 基準，再確認 AMD 的 GPU、NPU 或 Adaptive SoC 型號與支援矩陣。檢查 ONNX opset、動態 shape、layout、自訂 CUDA/TensorRT plugin 替代方案。依裝置選 ROCm/MIGraphX、Ryzen AI 或 Vitis AI 等相容路徑；先比數值與任務品質，再 profile CPU fallback、資料搬移、前後處理、記憶體與功耗。工具與 EP 的可用性要依實際版本確認。\n\n追問：推論快 40%，端到端只快 8%，原因何在？\n\n追問答案：先釐清『快 40%』是耗時下降 40% 還是吞吐提高 40%。若原推論占總耗時 20%，只有該段耗時下降 40%，整體耗時就只降 0.2×0.4=8%。以各段同一請求的 trace 驗證比例，再優化占比較大的前後處理或搬移；這是 Amdahl 定律的例子。\n\n量測與驗收：FPS、E2E Latency、Peak Memory、Power、Accuracy。\n\n評分重點：Amdahl's Law、模型可攜性、Profiler。",
-      "en": {
-        "prompt": "How would you port a Jetson vision model to an AMD heterogeneous platform?",
-        "options": [
-          "Rename the weights file",
-          "Use one runtime for every AMD device",
-          "Establish a baseline, then validate target compatibility and the full pipeline",
-          "Compare only NVIDIA and AMD TOPS"
-        ],
-        "explain": "Question: How would you port a Jetson vision model to an AMD heterogeneous platform?\n\nSimple answer: First reproduce the output correctly on the target AMD device. Then optimize the supported execution path and the complete pipeline.\n\nDetailed answer:\nIdentify the AMD device before choosing deployment tools.\n\nFix the model, dataset, and preprocessing/postprocessing; establish Jetson accuracy, latency, memory, and power baselines. Identify the target AMD chip, OS, and tool versions. Check ONNX opset, operators, dynamic shapes, layout, and replacements for TensorRT plugins/custom CUDA. Supported GPUs can use ROCm/MIGraphX or ONNX Runtime MIGraphX EP; verify Ryzen AI/Vitis AI routes for the specific NPU or Adaptive SoC. Establish correctness before assessing FP16/INT8, allocation, transfers, and the full pipeline.\n\nGPU, NPU, and Adaptive SoC support matrices differ; validate device/version compatibility.\n\nFollow-up: Why does a 40% inference-time reduction yield only an 8% end-to-end reduction?\n\nFollow-up answer: If inference originally accounts for 20% of total time, reducing only that stage by 40% cuts total time by 0.2 x 0.4 = 8%. Confirm the timing fractions with request traces. Clarify whether '40% faster' means less time or more throughput before using the formula."
       }
     },
     {
@@ -2052,28 +1738,6 @@
       }
     },
     {
-      "id": 28,
-      "prompt": "ROS 2 感知節點偶爾發生 100 ms 延遲尖峰，如何排查？",
-      "options": [
-        "直接把所有節點改成最高即時優先級",
-        "先追蹤完整時間線，區分傳輸、排程、執行與資料陳舊",
-        "只看平均 callback 時間",
-        "增加 DDS queue depth 一定能消除尖峰"
-      ],
-      "correct": 1,
-      "explain": "問題：ROS 2 Perception Node 偶發 100ms Spike，如何排查？\n\n容易理解答案：先找 100 ms 花在傳輸、等待排程還是真正計算，再改 ROS 2 設定。看到尖峰就換 Executor，可能只是換一個地方等。\n\n詳細答案：\n用訊息 ID 串起 capture、publish、DDS take、callback start/end、推論 start/end 與輸出。搭配 ROS trace、OS scheduling trace 和 runtime profiler：傳輸慢查重傳與背壓；ready 後等很久查 Executor、Callback Group、CPU contention；callback wall time 高但 CPU time 低查鎖、I/O 與 GPU 等待。依證據測 affinity、預配置與排程策略；多執行緒 Executor 不代表互斥 callback 能並行。\n\n追問：Reliable QoS 一定優於 Best Effort 嗎？\n\n追問答案：不一定。Reliable 追求可靠傳遞，重傳與背壓可能讓影像過時；即時感知常更重視新鮮度，可評估 Best Effort、小 queue depth 與過期丟棄。設定也要符合 publisher/subscriber QoS 相容性。控制命令若要求可靠交付，應另外設計確認、deadline 與安全降級，不能把所有 topic 一律改成 Best Effort。\n\n量測與驗收：P99／P99.9、Jitter、Drop Rate、Deadline Miss、CPU Utilization。\n\n評分重點：ROS 2、DDS、即時排程。",
-      "en": {
-        "prompt": "How would you investigate occasional 100 ms spikes in a ROS 2 perception node?",
-        "options": [
-          "Set every node to maximum real-time priority immediately",
-          "Trace the full timeline to separate transport, scheduling, execution, and stale data",
-          "Measure only mean callback duration",
-          "Increasing DDS queue depth always removes spikes"
-        ],
-        "explain": "Question: How would you investigate occasional 100 ms spikes in a ROS 2 perception node?\n\nSimple answer: Locate whether the 100 ms spike is transport, scheduling wait or actual execution before changing ROS settings.\n\nDetailed answer:\nMeasure transport, scheduling waits, and callback execution separately.\n\nDistinguish callback execution, scheduling wait, and image age. Trace message IDs through capture, publish, reception/availability, callback start, inference, callback end, and control output. Use ros2_tracing/LTTng with kernel scheduling traces, DDS statistics, and inference profiling. Slow transport suggests DDS/retransmission/backpressure; waiting after readiness suggests executor, callback groups, or CPU contention. Wall time much larger than CPU time suggests locks, I/O, GPU waits, or preemption. Increased CPU time suggests allocation, page faults, or throttling.\n\nCorrelate ROS, OS, DDS, and inference traces using the same message ID.\n\nFollow-up: Is Reliable QoS always better than Best Effort?\n\nFollow-up answer: No. Retransmission and backpressure can make sensor data stale. Test Best Effort with bounded queues where freshness matters, while checking publisher/subscriber compatibility. Reliable control commands may need a separate acknowledgement, deadline and safety design."
-      }
-    },
-    {
       "id": 29,
       "prompt": "Reliable QoS 一定比 Best Effort 更適合即時控制嗎？",
       "options": [
@@ -2094,80 +1758,16 @@
         ],
         "explain": "Design reliable delivery and timely completion separately.\n\nNo. Reliability and deadlines are different requirements. Reliable targets delivery, while retransmission, buffering, or backpressure can add latency. Best Effort guarantees neither delivery nor deadlines. High-rate images may favor Best Effort with small queues for freshness, while handling consecutive losses. Discrete mode changes may need reliable transport, application acknowledgments, sequence numbers, and timeouts. Choose by message semantics, expiry, and failure consequences; verify publisher/subscriber QoS compatibility.\n\nDeadline QoS does not guarantee callback or complete control-path deadlines.\n\nInterview insight: Original Q6 follow-up. Deadline QoS monitors expected message intervals, not callback or end-to-end completion deadlines. Lifespan limits message validity; liveliness reflects activity. Both reliability choices need age checks, watchdogs, and safe fallback. Reliable delivery does not confirm actuator execution."
       }
-    },
-    {
-      "id": 30,
-      "prompt": "單眼深度模型要輸出公尺尺度，下列何者正確？",
-      "options": [
-        "相對深度乘上固定常數即可",
-        "需要內參、感測器教師訊號或已知尺度等尺度來源，並按場景驗證",
-        "只要 Abs Rel 平均下降就能部署",
-        "換鏡頭後不必重新處理"
-      ],
-      "correct": 1,
-      "explain": "問題：你在室內資料集訓練單眼深度估測模型，部署到移動機器人後，室外強光、反光玻璃及不同焦距鏡頭使深度誤差變大。目標平台可用記憶體 2 GB、推論 P99 < 25 ms、輸出至少 30 FPS。如何設計模型與評估，讓輸出具有可信的公尺尺度（metric depth），且能偵測不可靠預測？\n\n容易理解答案：單張照片通常只能告訴你前後遠近，無法單靠幾何保證是幾公尺。公尺尺度必須有額外依據，玻璃等不可靠區域也要能標出。\n\n詳細答案：\n說清楚 metric scale 來自具公尺標註的訓練/校準、已知尺寸、立體/深度教師或可靠場景約束；相機內參用來解釋成像幾何，本身不足以解決單眼絕對尺度歧義。分開訓練/測試的相機與場景，按距離、玻璃、強光和運動分層量 Abs Rel、RMSE(m)、δ<1.25 與近障漏檢。以 confidence/uncertainty mask 標記不可靠區域，並驗證信心是否校準。壓縮後在目標硬體熱穩態測 2 GB、P99 <25 ms、至少 30 FPS，推論與完整 pipeline 延遲分開報告。\n\n追問：如果在公開資料集上 Abs Rel 改善 10%，但玻璃門附近的障礙物漏檢率增加，你會批准部署嗎？如何設定安全閘門？\n\n追問答案：不能以平均 Abs Rel 改善就放行。玻璃門和近距離障礙物要各設漏檢上限，與現行基準在同一場景配對比較並考慮樣本量/信賴區間。安全閘門失敗就擋發佈；低信心區域採經驗證的降速或其他感測器，不把高信心當成安全證明。\n\n量測與驗收：Abs Rel、RMSE (m)、δ<1.25、近距離障礙物漏檢率、P99 Latency、Peak RSS、FPS、功耗。報告按場景分層的指標，而不只全域平均。\n\n評分重點：尺度歧義與校準 3；域外測試／不確定性 3；延遲／記憶體分析 2；安全部署準則 2。",
-      "en": {
-        "prompt": "A monocular depth model must output metric scale. Which statement is correct?",
-        "options": [
-          "Multiply relative depth by a fixed constant",
-          "It needs a scale source such as intrinsics, a sensor teacher, or known-scale data, validated per scene",
-          "Ship as soon as average Abs Rel drops",
-          "A new lens needs no extra handling"
-        ],
-        "explain": "Question: How does monocular depth estimation get a trustworthy metric scale and flag unreliable predictions?\n\nSimple answer: One image usually gives relative depth, not guaranteed meters. Metric scale needs an additional source of scale, and unreliable regions must be flagged.\n\nDetailed answer:\nAbsolute scale requires metric-labeled supervision/calibration, known dimensions, stereo/depth teacher signals or reliable scene constraints. Intrinsics describe imaging geometry but cannot alone resolve monocular scale ambiguity. Hold out cameras and domains; report Abs Rel, RMSE in meters, delta<1.25 and near-obstacle misses by distance, material, lighting and motion. Calibrate uncertainty masks. After compression, test the target device in thermal steady state for the 2 GB budget, inference P99 below 25 ms and at least 30 FPS; report inference and full-pipeline latency separately.\n\nFollow-up: Would you deploy if average Abs Rel improves but glass-door obstacle misses increase?\n\nFollow-up answer: No, not on the average alone. Set explicit gates for glass and nearby obstacles, compare matched scenes against the baseline, and account for sample size and uncertainty. Block unsafe releases; validate slow-down or another sensor for uncertain regions."
-      }
-    },
-    {
-      "id": 31,
-      "prompt": "三幀融合讓閃爍下降，但 Frame Age P99 由 18 ms 升到 45 ms，較好的做法？",
-      "options": [
-        "接受延遲，穩定比較重要",
-        "加大佇列避免丟幀",
-        "把 Deadline 放寬到 50 ms",
-        "改成只用過去影格的因果融合，並用 bounded queue 讓規劃器拿最新幀"
-      ],
-      "correct": 3,
-      "explain": "問題：一台 60 FPS 相機的機器人使用逐幀深度模型，單幀推論 12 ms，但在轉彎時深度圖出現閃爍，造成規劃器反覆剎車。系統 Sensor-to-Planning P99 必須 < 25 ms，不能無限制累積影格。你如何降低 temporal flicker，同時避免輸出過時的深度？\n\n容易理解答案：深度圖要穩，但也要夠新。把舊畫面平均得很漂亮，若機器人已經轉彎，規劃器拿到的仍可能是錯的世界。\n\n詳細答案：\n量影像曝光時間、queue、推論與規劃取用時的 frame age。可用位姿/光流將過去深度 warp 到現在，再用 occlusion、motion boundary 與 confidence gating 拒絕不可靠歷史；也可訓練 temporal loss 或輕量 recurrent state。使用有界 queue 與 latest-frame-wins，避免 12 ms 推論之外的等待累積。分開驗 temporal error、深度準確度、誤剎車與 E2E P99。\n\n追問：加入三幀時序融合後，Temporal Error 下降 30%，但 Frame Age P99 由 18 ms 變 45 ms，你會如何重新設計？\n\n追問答案：45 ms 已超過本題 <25 ms 的新鮮度/時序需求，不能因閃爍變少就接受。改用只讀過去的 causal fusion，不等待未來幀，縮小歷史狀態、丟棄過期輸入，融合成本仍要計入 deadline。轉彎與遮擋處降低歷史權重；若來不及，輸出當前有效結果或安全降級，重測 frame age。\n\n量測與驗收：Depth Temporal Warping Error、Abs Rel、Frame Age P99、Sensor-to-Planning P99、Deadline Miss Rate、GPU/CPU Memory、Braking False Positive Rate。\n\n評分重點：Temporal modeling 3；遮擋／運動誤差處理 2；Queue / Deadline 設計 3；端到端量測 2。",
-      "en": {
-        "prompt": "Three-frame fusion reduces flicker, but frame-age P99 rises from 18 ms to 45 ms. What is better?",
-        "options": [
-          "Accept the latency; stability matters more",
-          "Enlarge the queue to avoid dropping frames",
-          "Relax the deadline to 50 ms",
-          "Switch to causal fusion over past frames only, with a bounded queue so the planner gets the newest frame"
-        ],
-        "explain": "Question: Flickering video depth makes the robot brake repeatedly: how do you balance temporal stability and freshness?\n\nSimple answer: Stable depth is useful only if it is fresh. Averaging old frames can produce a smooth but outdated view during a turn.\n\nDetailed answer:\nMeasure stability and freshness together, and make history easy to drop.\n\nSplit the time first: image timestamp, queueing, model execution, and the frame age when the planner reads the result. A 12 ms per-frame inference does not mean sensor-to-planning P99 < 25 ms. To reduce flicker, warp the previous depth into the current frame with optical flow or pose, add a temporal consistency loss in training, or fuse a short window; but fusion smears at motion occlusions and object boundaries. Use occlusion masks, motion boundaries, and confidence gating to decide when to discard past estimates. Use a bounded queue (for example latest-frame-wins) so a backlog cannot make outputs ever older.\n\nFusion reduces flicker, but each frame you wait for adds latency; hold the limit with frame-age P99 and deadline miss rate.\n\nFollow-up: Three-frame fusion reduces temporal error but raises frame age to 45 ms. How do you redesign it?\n\nFollow-up answer: It fails the stated timing goal. Use causal fusion without waiting for future frames, shrink retained state and discard expired inputs. Gate history at turns and occlusions, budget fusion cost, and use current valid output or a verified safe degradation if the deadline cannot be met."
-      }
-    },
-    {
-      "id": 32,
-      "prompt": "SIL 的 P99 為 25 ms，HIL 卻是 70 ms，第一步該做什麼？",
-      "options": [
-        "直接加大 Timeout",
-        "只量推論時間",
-        "在各邊界打時間戳並確認時鐘同步，逐段定位延遲",
-        "改回只跑 SIL 測試"
-      ],
-      "correct": 2,
-      "explain": "問題：你需要驗證 AMR 的 Camera→Depth→Obstacle Detection→Planning 管線。目標 Sensor-to-Planning P99 < 40 ms、Deadline Miss Rate < 0.1%，並且不能因模型量化導致安全相關的障礙物漏檢增加。驗證環境包含 Gazebo 模擬、SIL、HIL 和真機，如何建立能自動執行的 Regression Suite？\n\n容易理解答案：SIL 測軟體在模擬環境的行為，HIL 加入真實硬體與 I/O 時序。模擬跑得快，不能證明真機在壅塞或掉包時也安全。\n\n詳細答案：\n用版本化 scenario matrix 覆蓋速度、光照、障礙物、掉包、時鐘偏移、CPU/GPU 競爭和熱穩態。單元測數值，SIL 測感知/規劃行為，HIL 測真實 I/O 與故障注入，真機再驗安全場景。明確區分 simulation time 和 wall clock，以 frame ID 量 capture-to-planning P99 <40 ms、miss rate <0.1%，同一 golden dataset 比量化前後的分組漏檢率。安全控制與 safe-stop 另行驗證，任何安全閘門失敗就擋發佈。\n\n追問：SIL 的 P99 為 25 ms，但 HIL 的 P99 為 70 ms。你如何證明問題來自 DDS、Driver、DMA、Clock Synchronization 或推論排程，而不是隨意增加 Timeout？\n\n追問答案：先量時鐘偏差，確保跨節點時間可比較；依每幀標記曝光、driver 收到、DMA 完成、DDS publish/take、callback、推論與規劃。哪一段在 HIL 多了等待，就針對該段做替換/隔離實驗，例如固定 affinity、繞過網路或預錄輸入。以尖峰隨單變因消失/重現來支持歸因，不能只提高 timeout 讓報表過關。\n\n量測與驗收：Sensor-to-Planning P99/P99.9、Deadline Miss Rate、Obstacle False Negative Rate、Near-miss／Collision Count、Scenario Coverage、Fault Recovery Time、GPU/CPU Peak Memory、Energy／Frame。\n\n評分重點：驗證層級與場景設計 3；端到端時序／Tracing 3；安全與精度回歸 3；CI／可重現性 1。",
-      "en": {
-        "prompt": "SIL P99 is 25 ms but HIL P99 is 70 ms. What should you do first?",
-        "options": [
-          "Raise the timeout",
-          "Measure inference time only",
-          "Timestamp every boundary, check clock sync, and locate the latency stage by stage",
-          "Go back to running SIL only"
-        ],
-        "explain": "Question: How do you build an automated SIL / HIL regression suite for an AMR perception-to-planning pipeline?\n\nSimple answer: SIL tests software behavior in simulation; HIL adds actual hardware and I/O timing. A fast simulation does not establish real-device deadlines or safety.\n\nDetailed answer:\nValidate in layers, measure end-to-end timing, and block releases on safety gates.\n\nDefine data contracts and a traceable scenario matrix first: speed, lighting, obstacle size and direction, sensor dropouts, clock skew, CPU / GPU contention, and thermal steady state. Use four layers: unit and operator correctness; SIL for perception and planning behavior; HIL for real I/O timing with fault injection; and the real robot for safety scenarios. Measure capture-to-planning P99 (target < 40 ms, deadline miss rate < 0.1%) with ROS 2 tracing and consistent cross-node timestamps, not just inference time, and keep simulation time and wall-clock time clearly apart. Before and after quantization, compare per-scene accuracy, false negatives, and worst-case risk on the same golden dataset. CI produces a versioned report and blocks the release when a safety gate fails. Validate safe-stop and degraded modes on their own; the model must not decide emergency stops alone.\n\nPassing in SIL does not mean passing in HIL: simulated time hides the real latency of DDS, drivers, and DMA.\n\nFollow-up: SIL P99 is 25 ms but HIL is 70 ms. How do you prove the cause?\n\nFollow-up answer: First measure clock error. Timestamp exposure, driver receipt, DMA completion, DDS publish/take, callbacks, inference and planning for each frame. Isolate the stage that gains delay using controlled substitutions such as fixed affinity or recorded input. Show the spike disappears and returns with the change; raising the timeout is not a diagnosis."
-      }
     }
   ]
 }
 </script>
 <script src="../shared/progress-records.js"></script>
-<script src="../shared/study.js"></script>
+<script src="../shared/interview.js"></script>
 <script type="module">
   import { startCloudSync } from "../shared/cloud-sync.js";
+  // Adds this topic's questions from interview/questions.*.md, then runs shared/study.js.
+  await Interview.start("vla");
   startCloudSync({ progress: studyProgress, field: "vlaRecords", legacyField: "vlaProgress", legacyTimeField: "vlaUpdatedAt" });
 </script>
 </body>

@@ -24,7 +24,7 @@ function load(topic, stored = {}) {
 for (const topic of ["agent", "genai", "vla"]) {
   test(`${topic}: seed content is complete in both languages`, () => {
     const { DATA, COPY, html } = load(topic);
-    assert.ok(html.includes('src="../shared/study.js"') && html.includes("progress: studyProgress"));
+    assert.ok(html.includes('src="../shared/interview.js"') && html.includes(`Interview.start("${topic}")`) && html.includes("progress: studyProgress"));
     assert.deepEqual(Object.keys(COPY.zh).sort(), Object.keys(COPY.en).sort());
     const chapters = COPY.zh.labels.length;
     for (const key of ["labels", "shortLabels", "descriptions"]) for (const l of ["zh", "en"]) assert.equal(COPY[l][key].length, chapters, `${l}.${key}`);

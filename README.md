@@ -20,8 +20,10 @@ No build step, package install, or backend. Everything is static and served from
 ├── shared/
 │   ├── study.js / study.css  # The study, quiz, and review page shared by all three topics
 │   ├── progress-records.js   # Per-item progress records with timestamps and the merge used by sync
+│   ├── interview.js          # Reads interview/questions.*.md into the topic pages, then starts study.js
 │   ├── cloud-sync.js         # Google sign-in + Firestore sync, used by all three topics
 │   └── firebase-config.js    # Public Firebase Web App configuration
+├── interview/                # AMD / Qualcomm interview bank: questions.zh.md (source) and questions.en.md
 ├── agent/                    # Each topic: index.html (page shell + content and settings in script#seed)
 ├── genai/                    #   and art.svg (hero illustration, also shown on the landing page)
 ├── vla/
@@ -33,8 +35,10 @@ No build step, package install, or backend. Everything is static and served from
 Each topic page holds its content in `script#seed` as `{site, questions, quiz}`: `site` has the storage key, backup name, topic-specific copy (hero, chapter labels and descriptions), and concept-map guides. The page loads `shared/study.js` and starts sync with one call:
 
 ```html
+<script src="../shared/interview.js"></script>
 <script type="module">
   import { startCloudSync } from "../shared/cloud-sync.js";
+  await Interview.start("agent"); // adds this topic's interview questions, then runs shared/study.js
   startCloudSync({ progress: studyProgress, field: "agentRecords", legacyField: "agentKnowledge", legacyTimeField: "agentKnowledgeUpdatedAt" });
 </script>
 ```
@@ -81,6 +85,15 @@ Pushing to `main` deploys the site with GitHub Actions. In **Settings → Pages*
 
 [Apache 2.0](LICENSE)
 
-### AMD / Qualcomm interview set
+### AMD / Qualcomm interview bank
 
-[Q01–Q31 study guide](AMD_Qualcomm_AI_Interview_Questions_Q01-Q31_2026-11-09.md) maps the original interview numbers to stable note IDs across all three topics. Search `Q01` through `Q31` on the relevant topic page. These notes have a question, simple answer, detailed answer, diagram and answered follow-up in both languages. The guide includes a topic/ID index, glossary, Mermaid diagrams and text equivalents. Job links are historical references, not verified active openings.
+The interview questions live in Markdown, not in the pages: [`interview/questions.zh.md`](interview/questions.zh.md) is the source and [`interview/questions.en.md`](interview/questions.en.md) holds the English text for the same numbers. Each topic page fetches both files when it opens (`cache: "no-cache"`, so an edit appears as soon as GitHub Pages has deployed it) and adds the questions whose `頁面` names that topic. Search `Q01` through `Q31` on a topic page to find them. Offline or from `file://`, the pages still work without them.
+
+To add or change a question, edit the Markdown (the GitHub web editor is enough), run `node --test`, and push to `main`. The top of `questions.zh.md` has a copyable template and the chapter numbers for each topic. In short:
+
+- `## Q32. Title` starts a question; the line under it is `頁面：genai｜章節：3` (page and chapter).
+- Each `### Heading` becomes a section with that heading. `圖示` / `Diagram` is drawn as a flow (steps separated by `→`), `測驗` / `Quiz` becomes a practice question (options as `- [ ]`, exactly one `- [x]`), and `一句話結論` / `One-line answer` is its feedback.
+- Existing questions carry `編號`, the progress ID; never change it. A new question leaves it out and gets 1000 + its number.
+- A question not yet in `questions.en.md` shows in Chinese on the English page.
+
+Every current question has the same layered sections: question, key terms, one-line answer, step-by-step reasoning with worked numbers, diagram, what the interviewer listens for, common mistakes, a follow-up with its answer, two deeper questions with answers, and how to measure it. `tests/interview-content.test.cjs` checks this structure, the progress IDs, and that every follow-up and deeper question is answered.

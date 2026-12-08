@@ -224,6 +224,32 @@ function emptyState(title, description, action) {
   if (action) root.append(action);
   return root;
 }
+// The little Markdown the interview bank uses: "- " and "1. " lists, other lines as paragraphs, **bold** and `code`.
+function inline(node, text) {
+  for (const part of text.split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+    if (/^\*\*[\s\S]+\*\*$/.test(part)) node.append(el("strong", "", part.slice(2, -2)));
+    else if (/^`[\s\S]+`$/.test(part)) node.append(el("code", "", part.slice(1, -1)));
+    else if (part) node.append(part);
+  }
+  return node;
+}
+function miniFlow(steps) {
+  const flow = el("div", "mini-flow");
+  steps.forEach((text, i) => { if (i) flow.append(el("b", "", "→")); flow.append(el("span", "", text)); });
+  return flow;
+}
+function markdown(text) {
+  const out = [];
+  let list = null;
+  for (const line of text.split("\n").map(l => l.trim()).filter(Boolean)) {
+    const item = line.match(/^(?:([-*])|(\d+)\.)\s+(.*)$/);
+    if (!item) { list = null; out.push(inline(el("p", /^\*\*(問：|Q:)\*\*/.test(line) ? "ask" : ""), line)); continue; }
+    const tag = item[1] ? "ul" : "ol";
+    if (list?.tag !== tag) { list = el(tag); list.tag = tag; if (item[2] > 1) list.start = Number(item[2]); out.push(list); }
+    list.append(inline(el("li"), item[3]));
+  }
+  return out;
+}
 function resetFilters() { $("search").value = ""; $("statusFilter").value = "all"; setTopic("all"); }
 function renderQuestions() {
   const root = $("questionList"); root.replaceChildren();
@@ -257,14 +283,12 @@ function renderQuestions() {
     heading.append(summary);
     const box = el("div", "answer" + (open ? "" : " hide")); box.id = answerId;
     box.append(el("div", "answer-label", t("answer")));
-    if (q.interviewId) {
-      for (const paragraph of q.answer.split("\n\n")) {
-        const section = paragraph.match(/^(問題|容易理解答案|詳細答案|追問|追問答案|量測與驗收|評分重點|Question|Simple answer|Detailed answer|Follow-up|Follow-up answer)[：:]\s*([\s\S]*)$/);
-        if (section) box.append(el("h4", "", section[1]), el("p", "", section[2]));
-        else box.append(el("p", "", paragraph));
-      }
-    } else box.append(el("p", "", q.answer));
-    for (const {caption, steps} of q.flows || []) {
+    if (q.sections) for (const {heading, body, steps} of q.sections) {
+      const section = el("section", /^(一句話結論|One-line answer)$/.test(heading) ? "answer-key" : "");
+      section.append(el("h4", "", heading), ...(steps ? [miniFlow(steps)] : markdown(body))); box.append(section);
+    }
+    else box.append(el("p", "", q.answer));
+    for (const {caption, steps} of q.sections ? [] : q.flows || []) {
       const flow = el("div", "mini-flow");
       if (caption) flow.append(el("small", "", caption));
       steps.forEach((text, i) => { if (i) flow.append(el("b", "", "→")); flow.append(el("span", "", text)); }); box.append(flow);
