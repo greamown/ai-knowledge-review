@@ -20,25 +20,26 @@ No build step, package install, or backend. Everything is static and served from
 ├── shared/
 │   ├── study.js / study.css  # The study, quiz, and review page shared by all three topics
 │   ├── progress-records.js   # Per-item progress records with timestamps and the merge used by sync
-│   ├── interview.js          # Reads interview/questions.*.md into the topic pages, then starts study.js
+│   ├── notes.js              # Reads content/ and interview/ Markdown into the topic pages, then starts study.js
 │   ├── cloud-sync.js         # Google sign-in + Firestore sync, used by all three topics
 │   └── firebase-config.js    # Public Firebase Web App configuration
+├── content/                  # The notes: <topic>.zh.md (source) and <topic>.en.md for agent, genai, vla
 ├── interview/                # AMD / Qualcomm interview bank: questions.zh.md (source) and questions.en.md
-├── agent/                    # Each topic: index.html (page shell + content and settings in script#seed)
+├── agent/                    # Each topic: index.html (page shell + settings in script#seed)
 ├── genai/                    #   and art.svg (hero illustration, also shown on the landing page)
 ├── vla/
-├── tests/                    # Shared progress-record and cloud-sync checks
+├── tests/                    # Note format, progress IDs, rendering, progress-record and cloud-sync checks
 ├── firestore.rules           # Per-user private backup access rules
 └── .github/workflows/pages.yml
 ```
 
-Each topic page holds its content in `script#seed` as `{site, questions, quiz}`: `site` has the storage key, backup name, topic-specific copy (hero, chapter labels and descriptions), and concept-map guides. The page loads `shared/study.js` and starts sync with one call:
+Each topic page holds only its settings in `script#seed` as `{site, questions: [], quiz: []}`: `site` has the storage key, backup name, topic-specific copy (hero, chapter labels and descriptions), and concept-map guides. `Notes.start` fetches the topic's notes and the interview bank, fills in `questions` and `quiz`, then runs `shared/study.js`; the page then starts sync:
 
 ```html
-<script src="../shared/interview.js"></script>
+<script src="../shared/notes.js"></script>
 <script type="module">
   import { startCloudSync } from "../shared/cloud-sync.js";
-  await Interview.start("agent"); // adds this topic's interview questions, then runs shared/study.js
+  await Notes.start("agent"); // loads content/agent.*.md and the interview bank, then runs shared/study.js
   startCloudSync({ progress: studyProgress, field: "agentRecords", legacyField: "agentKnowledge", legacyTimeField: "agentKnowledgeUpdatedAt" });
 </script>
 ```
@@ -67,15 +68,21 @@ The Firebase Web App values in `shared/firebase-config.js` are public client con
 node --test
 ```
 
-Runs the shared sync and record checks, each topic's content checks, and checks that progress saved by the older Agent and VLA pages is still counted (Node.js 22+).
+Runs the shared sync and record checks, the note-format checks for every topic, and checks that progress saved by the older Agent and VLA pages is still counted (Node.js 22+).
 
 ## Content maintenance
 
-All three topics use the same format in `script#seed` of their `index.html`:
+The notes live in Markdown, not in the pages: `content/<topic>.zh.md` is the source and `content/<topic>.en.md` holds the English text for the same numbers. Each page fetches them when it opens (`cache: "no-cache"`, so an edit appears as soon as GitHub Pages has deployed it). If they can't load (offline, or opened from `file://`), the page shows a reload message and doesn't start, so saved progress is never synced against an empty list. Serve the repository with `python3 -m http.server` to work locally.
 
-- **Notes** (`questions`): `id`, `title`, `answer` (plain text; blank lines separate paragraphs), `topic` (chapter index), optional `flows` (`[{caption?, steps: [...]}]`) and `sources` (`[{title, url}]`); English in each item's `en` object.
-- **Quiz** (`quiz`): `id` equals the note it practices, `prompt`, four `options`, `correct` (index), `explain`; English in `en`.
-- Notes are numbered by position. Never change or reuse an `id`: saved progress is keyed by it. Agent notes keep a `legacyKey` so progress from the older pages still counts; VLA ids start at 0 for the same reason.
+To add or change a note, edit the Markdown (the GitHub web editor is enough), run `node --test`, and push to `main`. The top of each `.zh.md` file explains the format and lists the chapter numbers. In short:
+
+- `## 28. Title` starts a note; the line under it is `章節：2` (chapter index). The number is the progress ID: never change or reuse it. Agent notes also carry `舊鍵：…` so progress from the older pages still counts; VLA numbers start at 0 for the same reason.
+- Each `### Heading` becomes a section, in this order: 問題, 名詞白話, 一句話結論, 逐步推導, 圖示 (optional), 面試官想聽什麼, 常見錯誤, 追問, 延伸深挖, 量測與驗收 (optional), then 測驗 and 延伸閱讀 (both optional). English uses Question, Key terms, One-line answer, Step by step, Diagram, What the interviewer listens for, Common mistakes, Follow-up, Going deeper, Measure and accept, Quiz, Further reading.
+- 追問 has at least one `**問：**` / `**答：**` pair and 延伸深挖 at least two (`**Q:**` / `**A:**` in English): every question has its answer.
+- In 圖示, each line with `→` is a flow of steps; a line without `→` captions the flow under it. Chinese and English flows have the same number of steps.
+- 測驗 is a practice question: the prompt, then options as `- [ ]` with exactly one `- [x]`. Its feedback is the 一句話結論, so keep that section plain text.
+- 延伸閱讀 lists sources as `- [title](https://...)`.
+- A note not yet in the `.en.md` file shows in Chinese on the English page; English files contain no Chinese characters.
 
 ## Deployment
 
@@ -87,13 +94,13 @@ Pushing to `main` deploys the site with GitHub Actions. In **Settings → Pages*
 
 ### AMD / Qualcomm interview bank
 
-The interview questions live in Markdown, not in the pages: [`interview/questions.zh.md`](interview/questions.zh.md) is the source and [`interview/questions.en.md`](interview/questions.en.md) holds the English text for the same numbers. Each topic page fetches both files when it opens (`cache: "no-cache"`, so an edit appears as soon as GitHub Pages has deployed it) and adds the questions whose `頁面` names that topic. Search `Q01` through `Q31` on a topic page to find them. Offline or from `file://`, the pages still work without them.
+The interview questions live in Markdown, not in the pages: [`interview/questions.zh.md`](interview/questions.zh.md) is the source and [`interview/questions.en.md`](interview/questions.en.md) holds the English text for the same numbers. Each topic page fetches both files together with its notes and adds the questions whose `頁面` names that topic. Search `Q01` through `Q31` on a topic page to find them.
 
 To add or change a question, edit the Markdown (the GitHub web editor is enough), run `node --test`, and push to `main`. The top of `questions.zh.md` has a copyable template and the chapter numbers for each topic. In short:
 
 - `## Q32. Title` starts a question; the line under it is `頁面：genai｜章節：3` (page and chapter).
-- Each `### Heading` becomes a section with that heading. `圖示` / `Diagram` is drawn as a flow (steps separated by `→`), `測驗` / `Quiz` becomes a practice question (options as `- [ ]`, exactly one `- [x]`), and `一句話結論` / `One-line answer` is its feedback.
+- Sections follow the same format as the notes (see Content maintenance); interview questions must also have 圖示 and 量測與驗收.
 - Existing questions carry `編號`, the progress ID; never change it. A new question leaves it out and gets 1000 + its number.
 - A question not yet in `questions.en.md` shows in Chinese on the English page.
 
-Every current question has the same layered sections: question, key terms, one-line answer, step-by-step reasoning with worked numbers, diagram, what the interviewer listens for, common mistakes, a follow-up with its answer, two deeper questions with answers, and how to measure it. `tests/interview-content.test.cjs` checks this structure, the progress IDs, and that every follow-up and deeper question is answered.
+Every question and note has the same layered sections: question, key terms, one-line answer, step-by-step reasoning with worked numbers, diagram, what the interviewer listens for, common mistakes, a follow-up with its answer, two deeper questions with answers, and how to measure it. `tests/notes-content.test.cjs` checks this structure for the interview bank and every topic's notes, the progress IDs, and that every follow-up and deeper question is answered.

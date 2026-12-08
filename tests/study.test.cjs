@@ -1,16 +1,19 @@
-// All three topics share shared/study.js; each page's script#seed holds its content and settings.
+// All three topics share shared/study.js; each page's script#seed holds its settings and shared/notes.js adds the notes.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const Notes = require("../shared/notes.js");
 const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "shared/study.js"), "utf8");
 const core = script.split('document.querySelectorAll("[data-icon]")')[0]; // state logic only, no rendering
 
 function load(topic, stored = {}) {
   const html = fs.readFileSync(path.join(root, topic, "index.html"), "utf8");
-  const seed = html.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/)[1];
+  const settings = JSON.parse(html.match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const files = [`content/${topic}.zh.md`, `content/${topic}.en.md`, "interview/questions.zh.md", "interview/questions.en.md"];
+  const seed = JSON.stringify(Notes.merge(settings, topic, files.map((f) => fs.readFileSync(path.join(root, f), "utf8"))));
   const storage = new Map(Object.entries(stored).map(([k, v]) => [k, JSON.stringify(v)]));
   const context = vm.createContext({
     document: { getElementById: (id) => (id === "seed" ? { textContent: seed } : null) },
@@ -22,9 +25,9 @@ function load(topic, stored = {}) {
 }
 
 for (const topic of ["agent", "genai", "vla"]) {
-  test(`${topic}: seed content is complete in both languages`, () => {
+  test(`${topic}: notes are complete in both languages`, () => {
     const { DATA, COPY, html } = load(topic);
-    assert.ok(html.includes('src="../shared/interview.js"') && html.includes(`Interview.start("${topic}")`) && html.includes("progress: studyProgress"));
+    assert.ok(html.includes('src="../shared/notes.js"') && html.includes(`Notes.start("${topic}")`) && html.includes("progress: studyProgress"));
     assert.deepEqual(Object.keys(COPY.zh).sort(), Object.keys(COPY.en).sort());
     const chapters = COPY.zh.labels.length;
     for (const key of ["labels", "shortLabels", "descriptions"]) for (const l of ["zh", "en"]) assert.equal(COPY[l][key].length, chapters, `${l}.${key}`);

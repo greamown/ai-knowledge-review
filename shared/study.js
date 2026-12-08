@@ -233,8 +233,9 @@ function inline(node, text) {
   }
   return node;
 }
-function miniFlow(steps) {
+function miniFlow({caption, steps}) {
   const flow = el("div", "mini-flow");
+  if (caption) flow.append(el("small", "", caption));
   steps.forEach((text, i) => { if (i) flow.append(el("b", "", "→")); flow.append(el("span", "", text)); });
   return flow;
 }
@@ -283,16 +284,11 @@ function renderQuestions() {
     heading.append(summary);
     const box = el("div", "answer" + (open ? "" : " hide")); box.id = answerId;
     box.append(el("div", "answer-label", t("answer")));
-    if (q.sections) for (const {heading, body, steps} of q.sections) {
+    if (q.sections) for (const {heading, body, flows} of q.sections) {
       const section = el("section", /^(一句話結論|One-line answer)$/.test(heading) ? "answer-key" : "");
-      section.append(el("h4", "", heading), ...(steps ? [miniFlow(steps)] : markdown(body))); box.append(section);
+      section.append(el("h4", "", heading), ...(flows ? flows.map(miniFlow) : markdown(body))); box.append(section);
     }
-    else box.append(el("p", "", q.answer));
-    for (const {caption, steps} of q.sections ? [] : q.flows || []) {
-      const flow = el("div", "mini-flow");
-      if (caption) flow.append(el("small", "", caption));
-      steps.forEach((text, i) => { if (i) flow.append(el("b", "", "→")); flow.append(el("span", "", text)); }); box.append(flow);
-    }
+    else box.append(el("p", "", q.answer), ...(q.flows || []).map(miniFlow));
     if (q.sources) {
       const sources = el("div", "answer-footer"); sources.append(el("span", "", t("references")));
       q.sources.forEach(source => {
