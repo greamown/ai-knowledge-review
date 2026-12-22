@@ -12,6 +12,7 @@ const COPY = {
     startLearning:"開始學習",continueLearning:"繼續學習",testYourself:"測試我的理解",
     readCount:"已理解的知識筆記",accuracy:"累計測驗答對率",progressLabel:"學習進度",wrongCount:"值得再練一次的觀念",chapters:"學習章節",tipTitle:"先想一下，再看答案。",tip:"試著用自己的話解釋這個觀念。閱讀解析後，再按「已理解」記下進度，最後用測驗確認理解。",localNote:"進度保存在此瀏覽器；登入 Google 可跨裝置自動同步，也可在頁尾下載備份。",
     notes:"知識筆記",searchPlaceholder:"搜尋觀念、題號或關鍵字…",searchLabel:"搜尋題目",statusLabel:"閱讀狀態",allStatus:"全部狀態",unread:"尚未理解",read:"已理解",allTopics:"全部章節",questions:"題",of:"／",show:"展開筆記 +",hide:"收起筆記 −",references:"延伸閱讀",reflect:"能用自己的話說明了嗎？",mark:"標記已理解",marked:"✓ 已理解",practice:"練習這個觀念 →",previous:"← 上一頁",next:"下一頁 →",noResults:"沒有找到符合的筆記",searchHint:"試試其他關鍵字，或調整章節與閱讀狀態。",resetFilters:"重設篩選",guideLabel:"VISUAL FIELDNOTES / 圖解導讀",guideHint:"先建立全貌，再往下探索每個觀念。",
+    resetProgress:"重設學習紀錄", resetConfirm:"確定重設本課程的閱讀進度、測驗成績和錯題紀錄？目前的測驗也會結束。同步後，其他裝置也會套用這次重設。建議先下載備份。",
     quizTitle:"把理解，變成直覺。",quizScope:"測驗範圍",quizIntro:"每回合最多 10 題，選項隨機排列。作答後立即看解析；答錯的觀念會留在複習區，陪你再練一次。",startQuiz:"開始新測驗 →",allAreas:"全部領域",question:"第",correct:"答對了 ✓",incorrect:"再想一次，下次會更熟悉。",correctAnswer:"正確答案：",nextQuestion:"下一題 →",seeResults:"查看成績 →",results:"本回合完成",scoreNote:"答對率",again:"再練一回 →",reviewResults:"複習錯題 →",restartConfirm:"目前的測驗尚未完成，確定開始新回合？已作答的紀錄會保留。",reviewIntro:"錯題是一張學習地圖。重新回答這些題目，答對後就會自動移出。",clearWrong:"清除錯題紀錄",clearConfirm:"確定清除所有錯題紀錄？累計測驗成績與閱讀進度會保留。",retryWrong:"練習這些錯題 →",noWrong:"目前沒有待複習的錯題",noWrongHint:"做一回測驗，找出下一個值得練習的觀念。",progressTools:"備份與同步",allTopics:"全部主題",progressIntro:"下載備份可離線保存（含每筆紀錄的時間）；從檔案還原會覆蓋此瀏覽器的學習進度。登入 Google 後，進度會在你的各裝置間自動同步。",downloadBackup:"下載進度備份 ↓",restoreBackup:"從檔案還原",restoreConfirm:"還原會覆蓋此瀏覽器目前的學習進度。確定繼續？",restoreDone:"進度已還原，正在重新載入…",restoreFailed:"還原失敗：",cloudBackup:"私人雲端同步",localUpdated:"本機最後學習：",cloudUpdated:"上次同步：",googleLogin:"使用 Google 登入",syncNow:"立即同步",logout:"登出",cloudWarning:"每則筆記與每道題都記錄最後變更的時間；同步時逐項以較新的變更為準，不同裝置的進度會合併而不是互相覆蓋。",storageNote:"此瀏覽器無法儲存進度；本次仍可學習，但重新開啟後不會保留紀錄。"
   },
   en: {
@@ -19,6 +20,7 @@ const COPY = {
     startLearning:"Start exploring",continueLearning:"Continue learning",testYourself:"Test my knowledge",
     readCount:"Notes marked understood",accuracy:"Overall quiz accuracy",progressLabel:"Learning progress",wrongCount:"Concepts to revisit",chapters:"The chapters",tipTitle:"Think first. Then unfold.",tip:"Try explaining the concept in your own words. Read the note, mark it understood when ready, and test your understanding with a quiz.",localNote:"Progress is saved in this browser. Sign in with Google to sync across devices, or download a backup below.",
     notes:"The fieldnotes",searchPlaceholder:"Search concepts, question numbers, keywords…",searchLabel:"Search questions",statusLabel:"Reading status",allStatus:"All notes",unread:"To explore",read:"Understood",allTopics:"All chapters",questions:"notes",of:"of",show:"Unfold note +",hide:"Fold note −",references:"Read more",reflect:"Can you explain it in your own words?",mark:"Mark understood",marked:"✓ Understood",practice:"Practice this concept →",previous:"← Previous",next:"Next →",noResults:"No matching fieldnotes",searchHint:"Try another keyword, chapter, or reading status.",resetFilters:"Reset filters",guideLabel:"VISUAL FIELDNOTES / THE BIG PICTURE",guideHint:"Start with the big picture. Explore each concept below.",
+    resetProgress:"Reset progress", resetConfirm:"Clear reading progress, quiz scores and missed questions for this course? This ends the current quiz and applies to other devices when synced. Download a backup first if you want to keep your progress.",
     quizTitle:"Turn knowledge into intuition.",quizScope:"Quiz scope",quizIntro:"Up to 10 questions per round, with shuffled options. Get an explanation after every answer. Missed concepts stay in Review until you get them right.",startQuiz:"Start a new round →",allAreas:"All topics",question:"Question",correct:"That's right ✓",incorrect:"A useful one to revisit.",correctAnswer:"Correct answer: ",nextQuestion:"Next question →",seeResults:"See results →",results:"Round complete",scoreNote:"Accuracy",again:"Another round →",reviewResults:"Review missed concepts →",restartConfirm:"This round is unfinished. Start a new round? Your submitted answers will stay saved.",reviewIntro:"Mistakes are a map of what to learn next. Answer these again; correct answers leave your review list automatically.",clearWrong:"Clear review list",clearConfirm:"Clear all missed questions? Overall quiz scores and reading progress will be kept.",retryWrong:"Practice missed questions →",noWrong:"A fresh page. No missed questions.",noWrongHint:"Take a quiz to discover your next learning opportunity.",progressTools:"Backup & sync",allTopics:"All topics",progressIntro:"Download an offline backup (with the time of every record), or restore one to replace this browser's progress. Sign in with Google to sync automatically across your devices.",downloadBackup:"Download progress backup ↓",restoreBackup:"Restore from file",restoreConfirm:"Restoring will replace the learning progress in this browser. Continue?",restoreDone:"Progress restored. Reloading…",restoreFailed:"Restore failed: ",cloudBackup:"Private cloud sync",localUpdated:"Last studied here: ",cloudUpdated:"Last synced: ",googleLogin:"Sign in with Google",syncNow:"Sync now",logout:"Sign out",cloudWarning:"Every note and question keeps the time it last changed. Sync keeps the newer change for each one, so progress from different devices is combined instead of overwritten.",storageNote:"This browser cannot save progress. You can keep learning, but your progress will be lost when you reopen the page."
   }
 };
@@ -156,6 +158,13 @@ function exportProgress() {
   const blob = new Blob([JSON.stringify(backupData(), null, 2)], {type:"application/json"});
   const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = SITE.app + "-progress.json"; link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+function resetProgress() {
+  if (!confirm(t("resetConfirm"))) return;
+  session = null;
+  state = cleanState({lang});
+  save();
+  renderPaths(); renderQuestions(); renderQuiz(); renderWrong();
 }
 async function restoreProgress(file) {
   try {
@@ -413,6 +422,7 @@ $("continueLearning").addEventListener("click", () => {
 });
 $("heroQuiz").addEventListener("click", () => {chooseTab("quiz");scrollToWorkspace();});
 $("exportProgress").addEventListener("click", exportProgress);
+$("resetProgress").addEventListener("click", resetProgress);
 $("restoreProgress").addEventListener("click", () => $("importProgress").click());
 $("importProgress").addEventListener("change", event => { const file = event.target.files[0]; if (file) restoreProgress(file); event.target.value = ""; });
 setLanguage(lang);

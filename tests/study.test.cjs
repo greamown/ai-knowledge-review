@@ -21,7 +21,7 @@ function load(topic, stored = {}) {
     ProgressRecords: require("../shared/progress-records.js"),
   });
   vm.runInContext(core + ";globalThis.api={DATA,COPY,state,fromRecords,parseBackup,backupData,num};", context);
-  return { ...context.api, html, storage };
+  return { ...context.api, html, storage, context };
 }
 
 for (const topic of ["agent", "genai", "vla"]) {
@@ -89,4 +89,30 @@ test("landing page counts match each topic", () => {
     assert.equal(Number(notes), DATA.questions.length);
     assert.equal(Number(quiz), DATA.quiz.length);
   }
+});
+
+test("reset requires confirmation and syncs removals while preserving language", () => {
+  const key = "agent-learning-records";
+  const { context, storage } = load("agent", {
+    "agent-learning": { lang: "zh" },
+    [key]: { "note:1": { read: true, at: 1 }, "quiz:1": { attempts: 2, correct: 1, wrong: true, at: 2 } },
+  });
+  const before = storage.get(key);
+  vm.runInContext(`
+    stats = renderPaths = renderQuestions = renderQuiz = renderWrong = () => {};
+    session = {};
+    confirm = () => false;
+    resetProgress();
+  `, context);
+  assert.equal(storage.get(key), before);
+  vm.runInContext("confirm = () => true; resetProgress()", context);
+  assert.equal(vm.runInContext("session", context), null);
+  const saved = JSON.parse(storage.get("agent-learning"));
+  assert.equal(saved.lang, "zh");
+  assert.equal(saved.attempts, 0);
+  assert.deepEqual(saved.read, []);
+  assert.deepEqual(saved.wrong, []);
+  const records = JSON.parse(storage.get(key));
+  assert.ok(records["note:1"].at > 2 && records["quiz:1"].at > 2);
+  assert.deepEqual(context.ProgressRecords.live(records), {});
 });
