@@ -1520,3 +1520,147 @@ Is Reliable QoS always better than Best Effort for real-time control?
 
 ### Further reading
 - [Deadline / liveliness / lifespan](https://design.ros2.org/articles/qos_deadline_liveliness_lifespan.html)
+
+---
+
+## 33. How does π1 turn a long instruction into the next action?
+
+### Key terms
+- Task reasoning chooses a subgoal, such as putting the second battery in the box.
+- Motion reasoning describes how to move, such as lifting above the rim while keeping the gripper closed.
+
+### One-line answer
+π1 uses the instruction, observation and progress so far to choose a subgoal, describes the motion in words, then generates continuous actions with its generation expert.
+
+### Step by step
+1. Suppose the instruction is to pack two batteries and close the box. One is inside, so pick up the second.
+2. Lift it above the rim before moving sideways. Release it inside the box.
+3. If it slips onto the table, the next observation should prompt another grasp. Sending a release command does not confirm placement.
+
+### Diagram
+Instruction and scene → Check progress → Choose subgoal → Describe motion → Generate actions → Observe again
+
+### What the interviewer listens for
+Distinguish a wrong subgoal from a poor path or a tracking failure.
+
+### Common mistakes
+Treating a phrase like "lift higher" as an executable joint command.
+
+### Follow-up
+**Q:** How would you localize a failure?
+
+**A:** Align images, subgoals, motion descriptions and measured trajectories. Early closure suggests a progress error. A rim collision despite a planned lift calls for checking the trajectory and tracking error.
+
+### Going deeper
+**Q:** How do the three model components divide the work?
+
+**A:** The vision-language backbone interprets inputs, the generation expert uses flow matching for actions or video frames, and the value expert estimates state and action values.
+
+**Q:** What evidence supports reasoning?
+
+**A:** Removing reasoning reduced overall progress and throughput. Separate ablations would help isolate each level's contribution.
+
+### Quiz
+Which example illustrates motion reasoning?
+- [ ] Count the batteries inside
+- [x] Keep the grip closed and lift above the rim before moving sideways
+- [ ] Decide to pack before closing
+- [ ] Count completions per hour
+
+### Further reading
+- [Physical Intelligence | π1 architecture and reasoning](https://www.pi.website/blog/pi1)
+
+---
+
+## 34. How does π1 learn from video and favor effective actions?
+
+### Key terms
+- Action-native pretraining includes robot actions alongside images, video and language from the start.
+- Advantage measures how much expected return an action adds relative to a baseline in the same state.
+
+### One-line answer
+π1 learns physical interactions through joint action and video generation, then uses advantage labels derived from value predictions to favor more effective actions.
+
+### Step by step
+1. A video shows how a handle moves with a drawer but rarely provides robot joint commands.
+2. Train one generation expert to predict frames and actions. Robot data connects observations to controls.
+3. From the same starting point, a pull may work or slip. Label action quality during training and request the preferred quality at inference.
+
+### What the interviewer listens for
+Explain which motion cues video provides and how advantage conditioning changes which behavior the model imitates.
+
+### Common mistakes
+Equating pixel displacement with gripper displacement or treating positive advantage as guaranteed success.
+
+### Follow-up
+**Q:** How do you calculate advantage?
+
+**A:** A common definition is A(s,a) = Q(s,a) - V(s). Values of 0.7 and 0.5 give +0.2. This illustrates the concept. Actual labels depend on estimation and grouping.
+
+### Going deeper
+**Q:** Why compare against a baseline in the same state?
+
+**A:** Finishing an almost open drawer is easy. Raw return alone may undervalue a good recovery after a slip.
+
+**Q:** How would you test advantage conditioning?
+
+**A:** Hold data, architecture and evaluation scenes fixed and compare runs with and without conditioning. The authors found better progress and throughput on short dexterous tasks. Gains on every long task remain unproven.
+
+### Quiz
+What distinguishes effective pulls from slips in mixed training data?
+- [ ] Video resolution
+- [ ] Instruction length
+- [x] Advantage labels derived from value predictions
+- [ ] Camera count
+
+### Further reading
+- [Physical Intelligence | π1 pretraining and reinforcement learning](https://www.pi.website/blog/pi1)
+
+---
+
+## 35. What does a physical task horizon of nearly seven minutes mean for π1?
+
+### Key terms
+- Task duration is the time an expert takes to teleoperate the same robot through the task.
+- Task progress measures how much was completed and allows partial credit.
+
+### One-line answer
+Fit task progress against expert teleoperation time and read the duration at 50% predicted progress to obtain the physical task horizon.
+
+### Step by step
+1. Test diverse instructions in unseen scenes and time an expert on each task.
+2. Score each model attempt and estimate how progress varies with task duration.
+3. Find where the fitted curve crosses 50% progress. The authors report about 39 seconds for π0.7 and just under seven minutes for π1 on this evaluation.
+
+### Diagram
+Time expert → Score robot attempts → Fit progress curve → Read duration at 50% progress
+
+### What the interviewer listens for
+Identify whose time is on the horizontal axis and what the vertical axis measures before comparing models.
+
+### Common mistakes
+Reading seven minutes as a runtime limit or assuming half the tasks were fully solved.
+
+### Follow-up
+**Q:** How can 50% average progress differ from success rate?
+
+**A:** Suppose each task has four equally weighted steps and the robot always stops after two. Average progress is 50% and full success is 0%.
+
+### Going deeper
+**Q:** How would you choose between models with equal horizons?
+
+**A:** Compare completions per hour, human interventions and failure costs on matched tasks. Retries can slow delivery despite similar progress.
+
+**Q:** Why avoid comparing minutes across unrelated benchmarks?
+
+**A:** Precision insertion and repeated transfers may both take three minutes but challenge different skills. Match task mix, hardware, expert timing and scoring.
+
+### Quiz
+How was the nearly seven-minute figure obtained?
+- [x] Read expert duration at 50% fitted progress
+- [ ] Average robot time on successful attempts
+- [ ] Find the longest uninterrupted run
+- [ ] Take the median duration across tasks
+
+### Further reading
+- [Physical Intelligence | π1 long-horizon evaluation](https://www.pi.website/blog/pi1)

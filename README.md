@@ -8,7 +8,7 @@ Three bilingual (Traditional Chinese / English) AI interview review sites in one
 | --- | --- | --- |
 | Agent Knowledge Lab | [`agent/`](agent/) | 32 notes and 20 quiz questions across 12 topics on AI agents: architecture, tool calling, context engineering, memory & RAG, multi-agent, security, evaluation, system design. |
 | GenAI Knowledge | [`genai/`](genai/) | 112 scenario-based notes and 54 quiz questions across model architecture, fine-tuning, RAG & agents, inference & deployment. |
-| VLA Knowledge Lab | [`vla/`](vla/) | 33 notes and 33 quiz questions on Vision-Language-Action for robotics and Physical AI, across 5 chapters. |
+| VLA Knowledge Lab | [`vla/`](vla/) | 36 notes and 36 quiz questions on Vision-Language-Action for robotics and Physical AI, across 5 chapters. |
 
 No build step, package install, or backend. Everything is static and served from GitHub Pages.
 

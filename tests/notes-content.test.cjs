@@ -14,9 +14,9 @@ const merged = page => Notes.merge(seedOf(page), page, files(page));
 const bank = page => Notes.build(read('interview/questions.zh.md'), read('interview/questions.en.md'), page);
 const range = (from, to, skip = []) => Array.from({length: to - from + 1}, (_, i) => from + i).filter(id => !skip.includes(id));
 // Saved progress is keyed by these IDs; changing one loses that note's progress. The gaps are interview questions.
-const NOTE_IDS = {agent: range(1, 27), genai: range(1, 97, [86, 87, 88, 89, 90]), vla: range(0, 29, [24, 26, 28])};
+const NOTE_IDS = {agent: range(1, 27), genai: range(1, 97, [86, 87, 88, 89, 90]), vla: range(0, 35, [24, 26, 28, 30, 31, 32])};
 const INTERVIEW_IDS = [86,87,88,24,26,28,89,90,98,99,100,101,102,103,104,105,106,28,29,30,30,31,107,108,109,31,32,110,111,32,112]; // Q01–Q31
-const QUIZZES = {agent: 15, genai: 34, vla: 27};
+const QUIZZES = {agent: 15, genai: 34, vla: 30};
 const SECTIONS = {
   zh: {required: ['名詞白話', '一句話結論', '逐步推導', '面試官想聽什麼', '常見錯誤', '追問', '延伸深挖'], flow: '圖示', measure: '量測與驗收', ask: '**問：**', answer: '**答：**'},
   en: {required: ['Key terms', 'One-line answer', 'Step by step', 'What the interviewer listens for', 'Common mistakes', 'Follow-up', 'Going deeper'], flow: 'Diagram', measure: 'Measure and accept', ask: '**Q:**', answer: '**A:**'}
