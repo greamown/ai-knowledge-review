@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f5ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23253d30'/%3E%3Cpath d='M22 8H9a4 4 0 0 0 0 8h14a4 4 0 0 1 0 8H10' fill='none' stroke='%23ee8052' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="description" content="A bilingual field guide to AI systems: study engineering across 52 weeks, practice interviews, and review your progress.">
+<title>2027 AI Systems Engineer</title>
+<link rel="stylesheet" href="../shared/study.css">
+</head>
+<body>
+<a class="skip" href="#workspace" data-i18n="skip">跳至學習內容</a>
+<div class="shell">
+<header class="top">
+<a class="brand" href="#" aria-label="2027 AI Systems Engineer"><span class="brand-symbol"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h9l5 5v11H5zM14 4v5h5M8 13h8M8 16h5"/></svg></span><span><strong>2027 AI Systems Engineer<span style="color:var(--orange)">.</span></strong><small>ANNUAL STUDY PLAN</small></span></a>
+<div class="top-right"><nav class="tabs" data-i18n-label="navigation" aria-label="主選單"><button class="tab" data-tab="learn" aria-current="page" data-i18n="learn">知識筆記</button><button class="tab" data-tab="quiz" data-i18n="quiz">練習測驗</button><button class="tab" data-tab="review" data-i18n="review">錯題複習</button></nav><a class="progress-link" href="../" data-i18n="allTopics">全部主題</a><a class="progress-link" href="#progressBackup" data-i18n="progressTools">備份與同步</a><div class="language" role="group" aria-label="Language / 語言"><button data-lang="zh" lang="zh-Hant" aria-pressed="true">中文</button><button data-lang="en" lang="en" aria-pressed="false">EN</button></div></div>
+</header>
+<section class="hero" aria-labelledby="heroTitle">
+<div class="hero-copy"><div class="eyebrow accent">AI SYSTEMS · VOL. 01</div><h1 id="heroTitle"><span data-i18n="hero1">從行程與執行緒，</span><br><em data-i18n="hero2">到 AI 系統設計。</em></h1><p data-i18n="intro">2027 年度學習計畫。每週 8 小時，依 52 週進度完成 12 份月度成果。另附 4 則推論練習。</p><div class="hero-actions"><button class="btn primary" id="continueLearning"><span data-i18n="startLearning">開始學習</span><span aria-hidden="true">↗</span></button><button class="btn text" id="heroQuiz"><span data-i18n="testYourself">測試我的理解</span><span aria-hidden="true">→</span></button></div></div>
+<figure class="hero-art" style="margin:0"><img id="art" src="art.svg" width="640" height="520" alt=""><figcaption class="art-caption" data-i18n="artCaption">請求排隊、批次執行與輸出。</figcaption></figure>
+</section>
+<div class="stats" data-i18n-label="progressLabel" aria-label="學習進度"><div class="stat"><div class="stat-icon" data-icon="book"></div><div class="stat-copy"><b id="doneNum">0 / 16</b><span data-i18n="readCount">已掌握的知識筆記</span><div class="progress"><div class="bar" id="readBar"></div></div></div></div><div class="stat"><div class="stat-icon" data-icon="target"></div><div><b id="accuracy">—</b><span data-i18n="accuracy">累計測驗答對率</span></div></div><div class="stat"><div class="stat-icon" data-icon="repeat"></div><div><b id="wrongNum">0</b><span data-i18n="wrongCount">值得再練一次的觀念</span></div></div></div>
+<section aria-labelledby="pathTitle"><div class="section-head"><div><h2 id="pathTitle" data-i18n="pathTitle">AI 系統學習地圖</h2><p data-i18n="pathIntro">選擇季度，從每月筆記中的週次開始。</p></div><span class="section-note">THE LEARNING PATH / 01—04</span></div><div class="paths" id="paths"></div></section>
+<div class="layout" id="workspace"><aside class="sidebar"><div class="eyebrow" data-i18n="chapters">學習章節</div><div id="filters"></div><div class="study-tip"><span data-icon="bulb"></span><h3 data-i18n="tipTitle">先想一下，再看答案。</h3><p data-i18n="tip">試著用自己的話解釋這個觀念。閱讀解析後，再按「已理解」記下進度，最後用測驗確認理解。</p></div><p class="sidebar-note" data-i18n="localNote">進度保存在此瀏覽器；登入 Google 可跨裝置自動同步，也可在頁尾下載備份。</p></aside>
+<main id="mainContent">
+<section id="learn" aria-labelledby="learnTitle"><div class="main-title"><h2 id="learnTitle" data-i18n="notes">知識筆記</h2><span class="pill" id="resultCount"></span></div><div class="tools"><div class="search-wrap"><span data-icon="search"></span><input id="search" type="search" data-i18n-placeholder="searchPlaceholder" data-i18n-label="searchLabel" placeholder="搜尋觀念、題號或關鍵字…" aria-label="搜尋題目"></div><select id="statusFilter" data-i18n-label="statusLabel" aria-label="閱讀狀態"><option value="all" data-i18n="allStatus">全部狀態</option><option value="unread" data-i18n="unread">尚未理解</option><option value="read" data-i18n="read">已理解</option></select></div><div id="guide"></div><div class="stack" id="questionList"></div><div class="pagination" id="pagination"></div></section>
+<section id="quiz" class="hide" aria-labelledby="quizTitle"><div class="panel"><div class="eyebrow accent">RETRIEVE. REASON. REMEMBER.</div><div class="row" style="margin-top:12px"><h2 id="quizTitle" data-i18n="quizTitle">把理解，變成直覺。</h2><select id="quizMode" data-i18n-label="quizScope" aria-label="測驗範圍"></select></div><p data-i18n="quizIntro">每回合最多 10 題，選項隨機排列。作答後立即看解析；答錯的觀念會留在複習區，陪你再練一次。</p><button class="btn primary" id="startQuiz" data-i18n="startQuiz">開始新測驗 →</button></div><div id="quizHost" aria-live="polite"></div></section>
+<section id="review" class="hide" aria-labelledby="reviewTitle"><div class="panel"><div class="row"><h2 id="reviewTitle" data-i18n="review">錯題複習</h2><button class="btn" id="clearWrong" data-i18n="clearWrong">清除錯題紀錄</button></div><p data-i18n="reviewIntro">錯題是一張學習地圖。重新回答這些題目，答對後就會自動移出。</p><button class="btn primary" id="retryWrong" data-i18n="retryWrong">練習這些錯題 →</button></div><div id="wrongList" class="stack" style="margin-top:20px"></div></section>
+</main></div>
+<section class="progress-tools" id="progressBackup" aria-labelledby="progressBackupTitle">
+<h2 id="progressBackupTitle" data-i18n="progressTools">備份與同步</h2>
+<p data-i18n="progressIntro">下載備份可離線保存（含每筆紀錄的時間）；從檔案還原會覆蓋此瀏覽器的學習進度。登入 Google 後，進度會在你的各裝置間自動同步。</p>
+<div class="progress-actions"><button class="btn" id="exportProgress" data-i18n="downloadBackup">下載進度備份 ↓</button><button class="btn" id="restoreProgress" data-i18n="restoreBackup">從檔案還原</button><button class="btn" id="resetProgress" data-i18n="resetProgress">重設學習紀錄</button><input id="importProgress" type="file" accept="application/json,.json" hidden><span class="sync-status" id="backupStatus" role="status"></span></div>
+<div class="cloud-backup"><h3 data-i18n="cloudBackup">私人雲端同步</h3><p class="sync-meta"><span><span data-i18n="localUpdated">本機最後學習：</span><time id="cloudLocalTime">尚未產生紀錄</time></span><span><span data-i18n="cloudUpdated">上次同步：</span><time id="cloudRemoteTime">登入後同步</time></span></p><p class="sync-status" id="firebaseStatus" role="status">載入 Firebase 設定中…</p><div class="progress-actions"><button class="btn primary" id="firebaseLogin" data-i18n="googleLogin">使用 Google 登入</button><button class="btn primary" id="firebaseSync" data-i18n="syncNow" hidden>立即同步</button><button class="btn" id="firebaseLogout" data-i18n="logout" hidden>登出</button></div><p class="sync-meta" data-i18n="cloudWarning">每則筆記與每道題都記錄最後變更的時間；同步時逐項以較新的變更為準，不同裝置的進度會合併而不是互相覆蓋。</p></div>
+</section>
+<p id="storageNote" class="storage-note hide" role="status" data-i18n="storageNote">此瀏覽器無法儲存進度；本次仍可學習，但重新開啟後不會保留紀錄。</p>
+<footer class="foot"><span>Stay curious. Keep building.</span><span data-i18n="footer">2027 AI Systems Engineer · 開源雙語學習手冊</span><a href="https://github.com/greamown/ai-knowledge-review" target="_blank" rel="noopener" data-i18n="source">GitHub 原始碼 ↗</a></footer>
+</div>
+<script id="seed" type="application/json">
+{
+  "site": {
+    "key": "systems-v1",
+    "app": "ai-systems",
+    "copy": {
+      "zh": {
+        "name": "2027 AI Systems Engineer",
+        "hero1": "從行程與執行緒，",
+        "hero2": "到 AI 系統設計。",
+        "intro": "2027 年度學習計畫。每週 8 小時，依 52 週進度完成 12 份月度成果。另附 4 則推論練習。",
+        "artCaption": "請求排隊、批次執行與輸出。",
+        "artDesc": "三個請求進入佇列，經運算晶片後逐步輸出。",
+        "pathTitle": "AI 系統學習地圖",
+        "pathIntro": "選擇季度，從每月筆記中的週次開始。",
+        "footer": "2027 AI Systems Engineer · 開源雙語學習手冊",
+        "source": "GitHub 原始碼 ↗",
+        "answer": "先記住這一句 × 完整解說",
+        "labels": [
+          "Q1 架構與決策",
+          "Q2 GPU 與推論",
+          "Q3 驗證與可靠性",
+          "Q4 安全與產品"
+        ],
+        "shortLabels": [
+          "Q1 架構與決策",
+          "Q2 GPU 與推論",
+          "Q3 驗證與可靠性",
+          "Q4 安全與產品"
+        ],
+        "descriptions": [
+          "作業系統、分散式任務與架構決策。",
+          "GPU 程式設計、記憶體與推論效能。",
+          "自動化測試、Agent 評估與服務監控。",
+          "安全驗證、產品需求、作品集與模擬面試。"
+        ]
+      },
+      "en": {
+        "name": "2027 AI Systems Engineer",
+        "hero1": "From threads",
+        "hero2": "to AI systems.",
+        "intro": "Study eight hours a week across 52 weeks in 2027. Build 12 monthly deliverables and practice with four extra inference exercises.",
+        "artCaption": "From queue to batch to output.",
+        "artDesc": "Three requests enter a queue and pass through a chip to produce tokens.",
+        "pathTitle": "AI systems learning map",
+        "pathIntro": "Choose a quarter and follow the weekly prompts in each monthly note.",
+        "footer": "2027 AI Systems Engineer · An open-source bilingual field guide",
+        "source": "Source on GitHub ↗",
+        "answer": "THE ONE THING TO REMEMBER / FULL EXPLANATION",
+        "labels": [
+          "Q1 Architecture",
+          "Q2 GPU & inference",
+          "Q3 Reliability",
+          "Q4 Security & product"
+        ],
+        "shortLabels": [
+          "Q1 Architecture",
+          "Q2 GPU & inference",
+          "Q3 Reliability",
+          "Q4 Security & product"
+        ],
+        "descriptions": [
+          "OS, distributed tasks and architecture decisions.",
+          "GPU programming, memory and serving performance.",
+          "Automated tests, agent evaluation and observability.",
+          "Security, product requirements, portfolio and interviews."
+        ]
+      }
+    },
+    "guides": {
+      "zh": [
+        {
+          "title": "AI 系統學習地圖",
+          "text": "每週安排 165 分鐘閱讀、135 分鐘 LeetCode、90 分鐘實作、60 分鐘英文面試、30 分鐘複習。",
+          "steps": [
+            [
+              "Q1 架構與決策",
+              "作業系統、分散式任務與架構決策。",
+              "search"
+            ],
+            [
+              "Q2 GPU 與推論",
+              "GPU 程式設計、記憶體與推論效能。",
+              "network"
+            ],
+            [
+              "Q3 驗證與可靠性",
+              "自動化測試、Agent 評估與服務監控。",
+              "arrow"
+            ],
+            [
+              "Q4 安全與產品",
+              "安全驗證、產品需求、作品集與模擬面試。",
+              "repeat"
+            ]
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "AI systems learning map",
+          "text": "Each week: 165 minutes reading, 135 on LeetCode, 90 in the lab, 60 on English interviews and 30 reviewing.",
+          "steps": [
+            [
+              "Q1 Architecture",
+              "OS, distributed tasks and architecture decisions.",
+              "search"
+            ],
+            [
+              "Q2 GPU & inference",
+              "GPU programming, memory and serving performance.",
+              "network"
+            ],
+            [
+              "Q3 Reliability",
+              "Automated tests, agent evaluation and observability.",
+              "arrow"
+            ],
+            [
+              "Q4 Security & product",
+              "Security, product requirements, portfolio and interviews.",
+              "repeat"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "questions": [],
+  "quiz": []
+}
+</script>
+<script src="../shared/progress-records.js"></script>
+<script src="../shared/notes.js"></script>
+<script type="module">
+  import { startCloudSync } from "../shared/cloud-sync.js";
+  // Loads this topic's notes from content/ and interview/, then runs shared/study.js.
+  await Notes.start("systems");
+  startCloudSync({ progress: studyProgress, field: "systemsRecords", legacyField: "systemsProgress", legacyTimeField: "systemsUpdatedAt" });
+</script>
+</body>
+</html>

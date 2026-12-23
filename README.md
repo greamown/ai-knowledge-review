@@ -1,6 +1,6 @@
 # AI Knowledge Review
 
-Three bilingual (Traditional Chinese / English) AI interview review sites in one place. The landing page lets you pick a topic; all three share the same page design and study, quiz, and review flow.
+Four bilingual (Traditional Chinese / English) AI interview review sites in one place. The landing page lets you pick a topic; all four share the same page design and study, quiz, and review flow.
 
 **[Open the website](https://greamown.github.io/ai-knowledge-review/)**
 
@@ -9,6 +9,7 @@ Three bilingual (Traditional Chinese / English) AI interview review sites in one
 | Agent Knowledge Lab | [`agent/`](agent/) | 32 notes and 20 quiz questions across 12 topics on AI agents: architecture, tool calling, context engineering, memory & RAG, multi-agent, security, evaluation, system design. |
 | GenAI Knowledge | [`genai/`](genai/) | 112 scenario-based notes and 54 quiz questions across model architecture, fine-tuning, RAG & agents, inference & deployment. |
 | VLA Knowledge Lab | [`vla/`](vla/) | 36 notes and 36 quiz questions on Vision-Language-Action for robotics and Physical AI, across 5 chapters. |
+| 2027 AI Systems Engineer | [`systems/`](systems/) | 12 monthly notes covering 52 weeks, 4 inference exercises and 16 quizzes. |
 
 No build step, package install, or backend. Everything is static and served from GitHub Pages.
 
@@ -18,16 +19,17 @@ No build step, package install, or backend. Everything is static and served from
 .
 ├── index.html                # Landing page: choose a topic, with this browser's progress per topic
 ├── shared/
-│   ├── study.js / study.css  # The study, quiz, and review page shared by all three topics
+│   ├── study.js / study.css  # The study, quiz, and review page shared by all four topics
 │   ├── progress-records.js   # Per-item progress records with timestamps and the merge used by sync
 │   ├── notes.js              # Reads content/ and interview/ Markdown into the topic pages, then starts study.js
-│   ├── cloud-sync.js         # Google sign-in + Firestore sync, used by all three topics
+│   ├── cloud-sync.js         # Google sign-in + Firestore sync, used by all four topics
 │   └── firebase-config.js    # Public Firebase Web App configuration
-├── content/                  # The notes: <topic>.zh.md (source) and <topic>.en.md for agent, genai, vla
+├── content/                  # The notes: <topic>.zh.md (source) and <topic>.en.md for agent, genai, vla, systems
 ├── interview/                # AMD / Qualcomm interview bank: questions.zh.md (source) and questions.en.md
 ├── agent/                    # Each topic: index.html (page shell + settings in script#seed)
 ├── genai/                    #   and art.svg (hero illustration, also shown on the landing page)
 ├── vla/
+├── systems/
 ├── tests/                    # Note format, progress IDs, rendering, progress-record and cloud-sync checks
 ├── firestore.rules           # Per-user private backup access rules
 └── .github/workflows/pages.yml
@@ -56,9 +58,9 @@ Open `http://127.0.0.1:8000`. Serve from the repository root so the topics can r
 
 ## Progress and cloud sync
 
-Progress is saved in browser `localStorage`, under the same keys the original standalone sites used (`agent-learning-records`, `genai-learning-v1`, `vla-knowledge-lab-v1`). Because GitHub Pages serves every project from `greamown.github.io`, progress saved on the old sites is picked up here.
+Progress is saved in browser `localStorage`, under the same keys the original standalone sites used (`agent-learning-records`, `genai-learning-v1`, `vla-knowledge-lab-v1`, `systems-v1`). Because GitHub Pages serves every project from `greamown.github.io`, progress saved on the old sites is picked up here.
 
-Signing in with Google syncs each topic to its own field of `users/{uid}/backups/latest` (`agentRecords`, `genaiRecords`, `vlaRecords`), so topics never overwrite one another or other apps using the same document. Sync runs on sign-in, about 1.5 seconds after each change, and when the tab is hidden or shown. Each item keeps the time it last changed; a sync keeps the newer record per item in one Firestore transaction, so progress from different devices is merged rather than overwritten. Device clocks decide which change is newer. Older whole-snapshot backups are merged in once and then removed.
+Signing in with Google syncs each topic to its own field of `users/{uid}/backups/latest` (`agentRecords`, `genaiRecords`, `vlaRecords`, `systemsRecords`), so topics never overwrite one another or other apps using the same document. Sync runs on sign-in, about 1.5 seconds after each change, and when the tab is hidden or shown. Each item keeps the time it last changed; a sync keeps the newer record per item in one Firestore transaction, so progress from different devices is merged rather than overwritten. Device clocks decide which change is newer. Older whole-snapshot backups are merged in once and then removed.
 
 The Firebase Web App values in `shared/firebase-config.js` are public client configuration, not service-account credentials. Publish [firestore.rules](firestore.rules) and make sure `greamown.github.io` is an authorized domain in Firebase Authentication.
 

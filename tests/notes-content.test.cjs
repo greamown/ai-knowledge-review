@@ -7,16 +7,16 @@ const vm = require('node:vm');
 const Notes = require('../shared/notes.js');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const PAGES = ['agent', 'genai', 'vla'];
+const PAGES = ['agent', 'genai', 'vla', 'systems'];
 const seedOf = page => JSON.parse(read(`${page}/index.html`).match(/<script id="seed" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const files = page => [`content/${page}.zh.md`, `content/${page}.en.md`, 'interview/questions.zh.md', 'interview/questions.en.md'].map(read);
 const merged = page => Notes.merge(seedOf(page), page, files(page));
 const bank = page => Notes.build(read('interview/questions.zh.md'), read('interview/questions.en.md'), page);
 const range = (from, to, skip = []) => Array.from({length: to - from + 1}, (_, i) => from + i).filter(id => !skip.includes(id));
 // Saved progress is keyed by these IDs; changing one loses that note's progress. The gaps are interview questions.
-const NOTE_IDS = {agent: range(1, 27), genai: range(1, 97, [86, 87, 88, 89, 90]), vla: range(0, 35, [24, 26, 28, 30, 31, 32])};
+const NOTE_IDS = {agent: range(1, 27), genai: range(1, 97, [86, 87, 88, 89, 90]), vla: range(0, 35, [24, 26, 28, 30, 31, 32]), systems: [...range(5, 16), ...range(1, 4)]};
 const INTERVIEW_IDS = [86,87,88,24,26,28,89,90,98,99,100,101,102,103,104,105,106,28,29,30,30,31,107,108,109,31,32,110,111,32,112]; // Q01–Q31
-const QUIZZES = {agent: 15, genai: 34, vla: 30};
+const QUIZZES = {agent: 15, genai: 34, vla: 30, systems: 16};
 const SECTIONS = {
   zh: {required: ['名詞白話', '一句話結論', '逐步推導', '面試官想聽什麼', '常見錯誤', '追問', '延伸深挖'], flow: '圖示', measure: '量測與驗收', ask: '**問：**', answer: '**答：**'},
   en: {required: ['Key terms', 'One-line answer', 'Step by step', 'What the interviewer listens for', 'Common mistakes', 'Follow-up', 'Going deeper'], flow: 'Diagram', measure: 'Measure and accept', ask: '**Q:**', answer: '**A:**'}
@@ -136,5 +136,17 @@ test('a note renders one headed section per Markdown section, lists and its diag
     assert.ok(sections[3].children[1].children[0].tag === 'small', 'with captions');
     assert.ok(!box.children.some(n => n.className === 'mini-flow'), 'and only there');
     assert.equal(items[0].children[0].children[0].attributes['aria-controls'], 'answer-27');
+  }
+});
+
+test('systems: both languages cover W01 to W52 in order', () => {
+  const months = merged('systems').questions.slice(0, 12);
+  for (const lang of ['zh', 'en']) {
+    const weeks = months.flatMap(q => {
+      const note = lang === 'en' ? q.en : q;
+      assert.ok(note.sources.length);
+      return [...note.sections[2].body.matchAll(/W(\d\d) ·/g)].map(m => Number(m[1]));
+    });
+    assert.deepEqual(weeks, range(1, 52));
   }
 });

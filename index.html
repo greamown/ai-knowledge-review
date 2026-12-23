@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f5ef">
-<meta name="description" content="AI 面試複習：Agent、GenAI、VLA 三個雙語知識庫。Bilingual AI interview field guides for agents, GenAI, and VLA.">
+<meta name="description" content="AI 面試複習：Agent、GenAI、VLA、AI Systems 四個雙語知識庫。Bilingual AI interview field guides for agents, GenAI, VLA, and AI systems.">
 <title>AI Knowledge Review</title>
 <link rel="icon" href="agent/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="shared/study.css">
@@ -12,7 +12,7 @@
   .hub-hero{padding:64px 0 40px;max-width:640px}
   .hub-hero h1{font-family:Georgia,"Noto Serif TC","Songti TC",serif;font-size:clamp(32px,4vw,50px);font-weight:500;letter-spacing:-1.5px;margin-bottom:18px}
   .hub-hero p{font-size:14px;color:var(--muted);line-height:1.9;max-width:520px}
-  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .topic{display:flex;flex-direction:column;padding:16px 16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .2s}
   .topic:hover{border-color:#9fb393}
   .topic:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
@@ -41,7 +41,7 @@
 <main>
   <section class="hub-hero">
     <h1 data-i18n="title">今天要複習哪一個主題？</h1>
-    <p data-i18n="intro">三個中英雙語的 AI 面試知識庫：讀筆記、做測驗、回頭練錯題。進度存在這個瀏覽器；在主題頁登入 Google，就能跨裝置同步。</p>
+    <p data-i18n="intro">四個中英雙語的 AI 面試知識庫：讀筆記、做測驗、回頭練錯題。進度存在這個瀏覽器；在主題頁登入 Google，就能跨裝置同步。</p>
   </section>
   <div class="shelf">
     <!-- data-notes / data-quiz are the counts in content/ and interview/ (checked by tests/study.test.cjs); they are recounted from those files on load. -->
@@ -66,6 +66,13 @@
       <div class="topic-progress"><span class="topic-count"></span><div class="progress"><div class="bar"></div></div><p class="topic-status"></p></div>
       <span class="btn primary"></span>
     </a>
+    <a class="topic" href="systems/" data-records="systems-v1-records" data-notes="16" data-quiz="16">
+      <span class="topic-art"><img src="systems/art.svg" width="640" height="520" alt=""></span>
+      <h2>2027 AI Systems Engineer</h2><small>2027 · 52 weeks</small>
+      <p data-i18n="systems">52 週學習計畫，涵蓋架構決策、GPU 推論、驗證、安全、產品與作品集。</p>
+      <div class="topic-progress"><span class="topic-count"></span><div class="progress"><div class="bar"></div></div><p class="topic-status"></p></div>
+      <span class="btn primary"></span>
+    </a>
   </div>
 </main>
 <footer class="foot"><span>Stay curious. Keep building.</span><span data-i18n="footer">AI Knowledge Review · 開源雙語學習手冊</span><a href="https://github.com/greamown/ai-knowledge-review" target="_blank" rel="noopener">GitHub ↗</a></footer>
@@ -77,9 +84,10 @@
 const COPY = {
   zh: {
     title: "今天要複習哪一個主題？",
-    intro: "三個中英雙語的 AI 面試知識庫：讀筆記、做測驗、回頭練錯題。進度存在這個瀏覽器；在主題頁登入 Google，就能跨裝置同步。",
+    intro: "四個中英雙語的 AI 面試知識庫：讀筆記、做測驗、回頭練錯題。進度存在這個瀏覽器；在主題頁登入 Google，就能跨裝置同步。",
     agent: "Agent 架構、Tool Calling、Context Engineering、Memory 與 RAG、多代理、安全、評估與系統設計。",
     genai: "模型架構、微調與對齊、RAG 與 Agent、推論與部署，搭配情境式說明與圖解。",
+    systems: "52 週學習計畫，涵蓋架構決策、GPU 推論、驗證、安全、產品與作品集。",
     vla: "VLA 基礎、模型架構（OpenVLA、π0、π1、GR00T、Gemini Robotics）、訓練資料、邊緣部署與系統設計。",
     footer: "AI Knowledge Review · 開源雙語學習手冊",
     count: (n, q) => `${n} 則筆記，${q} 題測驗`,
@@ -88,9 +96,10 @@ const COPY = {
   },
   en: {
     title: "Which topic will you review today?",
-    intro: "Three bilingual AI interview field guides. Read the notes, take a quiz, and practice what you missed. Progress stays in this browser; sign in with Google on any topic page to sync across devices.",
+    intro: "Four bilingual AI interview field guides. Read the notes, take a quiz, and practice what you missed. Progress stays in this browser; sign in with Google on any topic page to sync across devices.",
     agent: "Agent architecture, tool calling, context engineering, memory and RAG, multi-agent systems, security, evaluation, and system design.",
     genai: "Model architecture, fine-tuning and alignment, RAG and agents, inference and deployment, explained through scenarios and diagrams.",
+    systems: "52 weeks of architecture, GPU inference, verification, security, product and portfolio work.",
     vla: "VLA foundations, model architectures (OpenVLA, π0, π1, GR00T, Gemini Robotics), training data, edge deployment, and system design.",
     footer: "AI Knowledge Review · An open-source bilingual field guide",
     count: (n, q) => `${n} notes, ${q} quiz questions`,

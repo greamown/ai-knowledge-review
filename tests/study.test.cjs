@@ -24,7 +24,7 @@ function load(topic, stored = {}) {
   return { ...context.api, html, storage, context };
 }
 
-for (const topic of ["agent", "genai", "vla"]) {
+for (const topic of ["agent", "genai", "vla", "systems"]) {
   test(`${topic}: notes are complete in both languages`, () => {
     const { DATA, COPY, html } = load(topic);
     assert.ok(html.includes('src="../shared/notes.js"') && html.includes(`Notes.start("${topic}")`) && html.includes("progress: studyProgress"));
@@ -82,7 +82,7 @@ test("vla: progress saved by the old pages is still counted", () => {
 
 test("landing page counts match each topic", () => {
   const landing = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  for (const topic of ["agent", "genai", "vla"]) {
+  for (const topic of ["agent", "genai", "vla", "systems"]) {
     const { DATA } = load(topic);
     const [, key, notes, quiz] = landing.match(new RegExp(`href="${topic}/" data-records="([^"]+)" data-notes="(\\d+)" data-quiz="(\\d+)"`));
     assert.equal(key, DATA.site.key + "-records");
